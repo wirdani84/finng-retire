@@ -29,7 +29,7 @@
 --pk:#f050a0;--pk2:#c62a76;--gn:#22b8d4;--or:#f0a830;--rd:#f06a7a;
 --grad:linear-gradient(135deg,#5a14e6 0%,#c62a76 100%);
 --grad-pro:linear-gradient(135deg,#f59e0b 0%,#ef4444 100%);--ink-pro:#1a1004;
---plate:#f8cde5;--plate-glass:rgba(248,205,229,.86);
+--glass:rgba(255,255,255,.07);--glass-up:rgba(255,255,255,.11);--glass-edge:rgba(255,255,255,.13);
 --t1:#f6f2fd;--t2:#c2b4da;--t3:#94a3b8;--t4:#8d7dab;
 --font:'Figtree',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
 color-scheme:dark}
@@ -41,15 +41,15 @@ body{background:var(--bg);color:var(--t1);font-family:var(--font);font-size:15px
 body::before{content:'';position:fixed;inset:0 0 auto;height:calc(env(safe-area-inset-top,0px) + 16px);background:var(--bg);z-index:19}
 /* floating brand bar */
 .hdr{position:sticky;top:calc(env(safe-area-inset-top,0px) + 14px);z-index:20;width:100%;
-margin:calc(env(safe-area-inset-top,0px) + 18px) 0 22px;background:var(--plate);border-radius:16px;padding:12px 0;
-box-shadow:0 14px 34px rgba(0,0,0,.5),0 2px 10px rgba(90,20,230,.18);transition:background .25s ease,box-shadow .25s ease}
-.hdr.scrolled{background:var(--plate-glass);-webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%);
-box-shadow:0 10px 26px rgba(0,0,0,.4),0 1px 6px rgba(90,20,230,.14)}
+margin:calc(env(safe-area-inset-top,0px) + 18px) 0 22px;background:var(--glass);border:1px solid var(--glass-edge);
+border-radius:16px;padding:12px 0;-webkit-backdrop-filter:blur(18px) saturate(130%);backdrop-filter:blur(18px) saturate(130%);
+transition:background .25s ease,box-shadow .25s ease}
+.hdr.scrolled{background:var(--glass-up);box-shadow:0 10px 26px rgba(0,0,0,.38)}
 .hdr::after{content:'';position:absolute;left:24px;right:24px;bottom:0;height:2px;border-radius:2px;background:var(--violet);opacity:.85}
 .hdr-in{display:flex;align-items:center;padding:0 max(24px,env(safe-area-inset-left,0px))}
 .hdr h1{margin:0;line-height:0}
 .hdr img{height:40px;width:auto;max-width:100%;display:block}
-.hdr-sub{font-size:13.5px;color:var(--t2);line-height:1.6;margin:0 0 22px;max-width:76ch}
+.hdr-sub{font-size:13.5px;color:var(--t2);line-height:1.6;margin:0 auto 24px;max-width:76ch;text-align:center}
 .hdr-tag{font-size:12.5px;font-weight:600;color:var(--cy);margin-bottom:6px}
 /* tabs */
 .tabs{display:flex;gap:4px;background:var(--card);border:1px solid var(--bdr);border-radius:12px;padding:5px;margin-bottom:20px;overflow-x:auto}

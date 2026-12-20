@@ -1044,6 +1044,11 @@ function renderDash(p,mc){
   renderChart(mc,p);
 }
 
+function emptyChart(W,H,msg){
+  return '<text x="'+(W/2)+'" y="'+(H/2-6)+'" text-anchor="middle" fill="#94a3b8" font-size="13" font-family="Figtree">Nothing to plot yet</text>'+
+    '<text x="'+(W/2)+'" y="'+(H/2+16)+'" text-anchor="middle" fill="#8d7dab" font-size="11" font-family="Figtree">'+msg+'</text>';
+}
+
 function renderChart(mc,p){
   var paths=mc.paths,yrs=paths[0].length;
   var W=720,H=210,pad={t:20,r:20,b:30,l:90};
@@ -1054,6 +1059,7 @@ function renderChart(mc,p){
     bands.push({p25:vals[Math.floor(.25*vals.length)],p50:vals[Math.floor(.5*vals.length)],p75:vals[Math.floor(.75*vals.length)]});
   }
   var mx=0;for(var i=0;i<bands.length;i++){if(bands[i].p75>mx)mx=bands[i].p75;}mx*=1.15;
+  if(!(mx>0)){$('chart').innerHTML=emptyChart(W,H,'Add a salary or an account balance on My Plan, then Calculate.');return;}
   function x(i){return pad.l+(i/(yrs-1))*cW;}
   function y(v){return pad.t+cH-(v/mx)*cH;}
   var h='';
@@ -1180,6 +1186,7 @@ function renderSim(mc){
   var sm=[];for(var i=0;i<nBins;i++){var v=bk[i];if(i>0)v+=bk[i-1];if(i<nBins-1)v+=bk[i+1];sm.push(v/(i>0&&i<nBins-1?3:2));}
   var smMax=0;for(var i=0;i<nBins;i++){if(sm[i]>smMax)smMax=sm[i];}
   var W=720,H=200,pad={t:20,r:30,b:40,l:90};
+  if(!(smMax>0)||!(mx2>mn)){$('distSvg').innerHTML=emptyChart(W,H,'Every simulation returns the same value, so there is no spread to show.');return;}
   var cW=W-pad.l-pad.r,cH=H-pad.t-pad.b;
   function dx(i){return pad.l+(i/(nBins-1))*cW;}
   function dy(v){return pad.t+cH-(v/smMax)*cH;}

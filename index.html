@@ -212,7 +212,7 @@ table{color:#000}
     <p class="note">If you live in one state but work in another (e.g., live in Indiana, work in Illinois), you may owe taxes to both states. Some states have reciprocal agreements that prevent double taxation — check with a tax professional.</p></div>
     <div style="margin-bottom:14px"><div class="sl-l" style="margin-bottom:6px">Filing Status</div>
     <select id="s-filing"><option value="single" selected>Single</option><option value="married">Married Filing Jointly</option></select></div>
-    <div class="sl"><div class="sl-h"><span class="sl-l">Monthly Living Expenses (retirement)</span><span class="sl-v" id="v-moExp">$0.00</span></div><input type="range" id="s-moExp" min="1000" max="10000" step="1" value="0"></div>
+    <div class="sl"><div class="sl-h"><span class="sl-l">Monthly Living Expenses (retirement)</span><span class="sl-v" id="v-moExp">$0.00</span></div><input type="range" id="s-moExp" min="0" max="10000" step="1" value="0"></div>
   </div>
   <div class="card"><div class="ct cyan"><span class="d"></span>Employer Plan (401k/403b)</div>
     <div class="sl"><div class="sl-h"><span class="sl-l">Your Contribution</span><span class="sl-v" id="v-ec">6.00%</span></div><input type="range" id="s-ec" min="0" max="15" step="0.01" value="6"></div>
@@ -358,7 +358,7 @@ table{color:#000}
   </div>
   <div class="card" style="border:1px solid var(--or)"><div class="ct orange"><span class="d"></span>Spending Sustainability — Will Your Money Last?</div>
     <div class="g2" id="stressLongevity"></div>
-    <p class="note" style="margin-top:10px">Based on your monthly expenses, conservative 5% retirement return, and inflation-growing withdrawals. "Money lasts until age X" means your savings are depleted by that age in the worst scenarios.</p>
+    <p class="note" style="margin-top:10px">Based on your monthly expenses, inflation-growing withdrawals, and a market return that changes every year of retirement. Savings are held 40% stocks / 60% bonds in retirement with crash protection on, and all stocks with it off. The worst 10% figure is the age by which one in ten simulations has run out of money.</p>
   </div>
   <div class="card"><div class="ct purple"><span class="d"></span>Sequence of Returns — Timing Risk</div>
     <div id="stressSequence"></div>
@@ -489,7 +489,7 @@ table{color:#000}
     <div class="subpanel" id="sub-ssclaim">
     <div class="card"><div class="ct orange"><span class="d"></span>SS Claiming Age Optimizer</div>
       <p class="note" style="margin-bottom:14px">When you start Social Security dramatically affects your monthly benefit. Claiming early gives you less per month but for more years. Claiming late gives you more per month but for fewer years.</p>
-      <div class="sl"><div class="sl-h"><span class="sl-l">Monthly expenses in retirement</span><span class="sl-v" id="v-ss-exp">$0.00</span></div><input type="range" id="s-ss-exp" min="1000" max="10000" step="1" value="0"></div>
+      <div class="sl"><div class="sl-h"><span class="sl-l">Monthly expenses in retirement</span><span class="sl-v" id="v-ss-exp">$0.00</span></div><input type="range" id="s-ss-exp" min="0" max="10000" step="1" value="0"></div>
       <div class="sl"><div class="sl-h"><span class="sl-l">Life expectancy</span><span class="sl-v" id="v-ss-le">85</span></div><input type="range" id="s-ss-le" min="70" max="100" value="85"></div>
     </div>
     <button class="btn" id="btnSSClaim">ANALYZE CLAIMING AGES →</button>
@@ -689,7 +689,7 @@ function getP(){
     filing:$('s-filing')?$('s-filing').value:'single',
     bal401k:gv('bal401k')||0, balRoth:gv('balRoth')||0, balTrad:gv('balTrad')||0,
     bal457:gv('bal457b')||0, balHSA:gv('balHSA')||0, balTx:gv('balTx')||0,
-    moExp:gv('moExp')||3000
+    moExp:gv('moExp')
   };
 }
 
@@ -757,6 +757,35 @@ function randT(df){
   return z/Math.sqrt(chi/df);
 }
 
+// ===== MARKET MODEL (shared by saving years and retirement years) =====
+// L2: regime switching between calm and crisis years
+function nextRegime(regime){
+  if(regime==='calm')return Math.random()<0.10?'crisis':'calm';
+  return Math.random()<0.40?'calm':'crisis';
+}
+// L1: fat-tail stock return with regime parameters
+function stockReturn(p,regime){
+  var t5=randT(5);
+  var rMean,rVol;
+  if(regime==='calm'){
+    rMean=p.rStock*1.1;
+    rVol=p.rStock*1.0;
+  }else{
+    rMean=p.rStock*(-0.5);
+    rVol=p.rStock*2.5;
+  }
+  return Math.max(-0.60,rMean+rVol*t5);
+}
+// L3: correlation stress, bonds fall with stocks in a crisis
+function bondReturn(p,regime,stockRet){
+  var bondRet=p.rBond;
+  if(regime==='crisis'&&stockRet<-0.15){
+    bondRet=p.rBond*0.5+p.rBond*0.3*randT(5);
+    bondRet=Math.max(-0.20,bondRet);
+  }
+  return bondRet;
+}
+
 // ===== MONTE CARLO ENGINE (7-Layer) =====
 // L1: Fat-tail returns (Student's t, df=5)
 // L2: Regime switching (calm/crisis modes)
@@ -774,7 +803,7 @@ function runMC(p,nSim,ov){
   var jlProb=(gv('jl')||30)/100;
   var bStart=gv('ba')||58;
   var yrs=p.ra-p.age;
-  var results=[],paths=[];
+  var results=[],paths=[],endRegime=[];
   var ruinCount=0;
   var totalVolDrag=0;
 
@@ -788,28 +817,10 @@ function runMC(p,nSim,ov){
     for(var y=0;y<yrs;y++){
       var age=p.age+y;
 
-      // L2: Regime switching
-      if(regime==='calm'){regime=Math.random()<0.10?'crisis':'calm';}
-      else{regime=Math.random()<0.40?'calm':'crisis';}
-
-      // L1: Fat-tail return with regime params
-      var t5=randT(5);
-      var rMean,rVol;
-      if(regime==='calm'){
-        rMean=p.rStock*1.1;
-        rVol=p.rStock*1.0;
-      }else{
-        rMean=p.rStock*(-0.5);
-        rVol=p.rStock*2.5;
-      }
-      var stockRet=Math.max(-0.60,rMean+rVol*t5);
-
-      // L3: Correlation stress
-      var bondRet=p.rBond;
-      if(regime==='crisis'&&stockRet<-0.15){
-        bondRet=p.rBond*0.5+p.rBond*0.3*randT(5);
-        bondRet=Math.max(-0.20,bondRet);
-      }
+      // L1-L3: regime, fat-tail stock return, correlated bond stress
+      regime=nextRegime(regime);
+      var stockRet=stockReturn(p,regime);
+      var bondRet=bondReturn(p,regime,stockRet);
 
       var ret=stockRet;
       var jobLoss=false;
@@ -854,16 +865,7 @@ function runMC(p,nSim,ov){
     var totalInv=bE+bR+bT+b4+bH+bX;
     var nw=totalInv+hEq;
 
-    // L5: Ruin check — does money last to 90?
-    var ss=calcSS(p.uy+yrs,p.sal,p.sg);
-    var retBal=totalInv;var ruined=false;
-    for(var ry=0;ry<(90-p.ra);ry++){
-      var spend=p.moExp*12*Math.pow(1+p.inf,ry);
-      var ssInc=ss.pia*12*Math.pow(1.025,ry)+p.pn*12;
-      retBal=retBal*1.05-Math.max(0,spend-ssInc);
-      if(retBal<=0){ruined=true;break;}
-    }
-    if(ruined)ruinCount++;
+    endRegime.push(regime);
 
     // L7: Volatility drag
     var geoM=1,arithS=0;
@@ -874,35 +876,63 @@ function runMC(p,nSim,ov){
       totalVolDrag+=(am-ga);
     }
 
-    results.push({bE:bE,bR:bR,bT:bT,b4:b4,bH:bH,bX:bX,hEq:hEq,mBal:Math.max(0,mBal),nw:nw,totalInv:totalInv,ruined:ruined});
+    results.push({bE:bE,bR:bR,bT:bT,b4:b4,bH:bH,bX:bX,hEq:hEq,mBal:Math.max(0,mBal),nw:nw,totalInv:totalInv,ruined:false,outAge:Infinity});
     paths.push(path);
   }
+  // L5 + L6: Retirement years.
+  // Each simulation carries on from where its saving years ended and draws a new
+  // market return every year of retirement, so a crash early in retirement does
+  // real damage. Savings are held 40% stocks / 60% bonds with crash protection on,
+  // all stocks with it off.
+  var ssR=calcSS(p.uy+yrs,p.sal,p.sg);
+  var sRet=bucketOn?0.4:1.0;
+  var retYears=Math.max(0,100-p.ra);
+  var ruinYears=Math.max(0,90-p.ra);
+  var depletion=[],maxRates=[];
+  for(var s=0;s<nSim;s++){
+    var reg=endRegime[s];
+    var bal=results[s].totalInv;
+    var outAge=Infinity;
+    var G=1,S=0,maxW=Infinity;
+    for(var ry=0;ry<retYears;ry++){
+      reg=nextRegime(reg);
+      var sr=stockReturn(p,reg);
+      var r=sRet*sr+(1-sRet)*bondReturn(p,reg,sr);
+      if(outAge===Infinity){
+        var spend=p.moExp*12*Math.pow(1+p.inf,ry);
+        var inc=ssR.pia*12*Math.pow(1.025,ry)+p.pn*12;
+        var need=Math.max(0,spend-inc);
+        bal=bal*(1+r)-need;
+        if(bal<0||(bal<=0&&need>0))outAge=p.ra+ry;
+      }
+      // L6: the largest inflation-adjusted withdrawal, as a share of the starting
+      // balance, that this path sustains until 90
+      if(ry<ruinYears){
+        S=S*(1+r)+Math.pow(1+p.inf,ry);
+        G=G*(1+r);
+        maxW=Math.min(maxW,G/S);
+      }
+    }
+    results[s].outAge=outAge;
+    results[s].ruined=outAge<90;
+    if(outAge<90)ruinCount++;
+    depletion.push(outAge);
+    maxRates.push(maxW);
+  }
+  depletion.sort(function(a,b){return a-b;});
+  maxRates.sort(function(a,b){return a-b;});
+  // Safe withdrawal rate: the rate 95% of retirement paths sustain to 90
+  var safeRate=maxRates[Math.floor(0.05*(nSim-1))];
+  if(!isFinite(safeRate))safeRate=0.04;
+
   results.sort(function(a,b){return a.nw-b.nw;});
   var pc=function(x){return results[Math.floor(x/100*(nSim-1))];};
-
-  // L6: Personalized safe withdrawal rate (max rate with <5% ruin)
-  var safeRate=0.04;
-  var ss6=calcSS(p.uy+yrs,p.sal,p.sg);
-  for(var tryRate=0.06;tryRate>=0.02;tryRate-=0.002){
-    var tryRuin=0;
-    for(var s=0;s<nSim;s++){
-      var tb=results[s].totalInv;var dead=false;
-      for(var ry=0;ry<(90-p.ra);ry++){
-        var sp=p.moExp*12*Math.pow(1+p.inf,ry);
-        var si=ss6.pia*12*Math.pow(1.025,ry)+p.pn*12;
-        tb=tb*1.05-Math.max(0,sp-si);
-        if(tb<=0){dead=true;break;}
-      }
-      if(dead)tryRuin++;
-    }
-    if(tryRuin/nSim<=0.05){safeRate=tryRate;break;}
-  }
 
   return{
     p10:pc(10),p25:pc(25),p50:pc(50),p75:pc(75),p90:pc(90),
     worst:results[0],best:results[nSim-1],all:results,paths:paths,
     ruinProb:ruinCount/nSim,ruinProbBS:Math.min(1,(ruinCount/nSim)*1.25),
-    safeRate:safeRate,volDrag:totalVolDrag/nSim,bsHaircut:0.85
+    safeRate:safeRate,deplete:depletion,volDrag:totalVolDrag/nSim,bsHaircut:0.85
   };
 }
 
@@ -930,16 +960,18 @@ function renderDash(p,mc){
   var survPct=Math.round((1-mc.ruinProb)*100);
   var survPctBS=Math.round((1-mc.ruinProbBS)*100);
   var safeWd=mc.p50.totalInv*mc.safeRate/12;
+  var hasExp=p.moExp>0;
   var uwAlert=m.hEq<0?'<div class="alert d" style="margin-top:12px"><strong>Underwater mortgage warning:</strong> Your home is worth less than what you owe. Home equity is '+fmt(m.hEq)+'. Your true net worth is reduced by this amount.</div>':'';
 
   $('layerStats').innerHTML=
     '<div class="g2" style="margin-bottom:12px">'+
-    '<div class="sb"><div class="l">Will your money last to 90?</div><div class="v" style="color:'+ruinColor+'">'+survPct+'% confidence</div><div class="s">Black swan adjusted: '+survPctBS+'%</div></div>'+
+    '<div class="sb"><div class="l">Will your money last to 90?</div>'+(hasExp?'<div class="v" style="color:'+ruinColor+'">'+survPct+'% confidence</div><div class="s">Black swan adjusted: '+survPctBS+'%</div>':'<div class="v" style="color:var(--t3)">&mdash;</div><div class="s">Add monthly expenses on My Plan</div>')+'</div>'+
     '<div class="sb"><div class="l">Your safe withdrawal rate</div><div class="v" style="color:var(--cy)">'+pct(mc.safeRate)+'</div><div class="s">'+fmt(safeWd)+'/mo from investments</div></div></div>'+
     '<div class="g2">'+
     '<div class="sb"><div class="l">Volatility drag</div><div class="v" style="color:var(--or)">'+pct(mc.volDrag)+'/yr</div><div class="s">Hidden cost of market swings</div></div>'+
     '<div class="sb"><div class="l">Total monthly income</div><div class="v" style="color:var(--gn)">'+fmt(safeWd+ss.pia+p.pn)+'</div><div class="s">Investments + SS + pension</div></div></div>'+
-    (mc.ruinProb>=0.15?'<div class="alert d" style="margin-top:12px"><strong>High risk of outliving your savings.</strong> In '+Math.round(mc.ruinProb*100)+'% of scenarios, your money runs out before age 90. Consider: increasing contributions, reducing retirement expenses, or working longer.</div>':
+    (!hasExp?'<div class="alert i" style="margin-top:12px"><strong>Add your retirement expenses.</strong> Set Monthly Living Expenses on My Plan to see whether your savings last to 90.</div>':
+    mc.ruinProb>=0.15?'<div class="alert d" style="margin-top:12px"><strong>High risk of outliving your savings.</strong> In '+Math.round(mc.ruinProb*100)+'% of scenarios, your money runs out before age 90. Consider: increasing contributions, reducing retirement expenses, or working longer.</div>':
     mc.ruinProb>=0.05?'<div class="alert w" style="margin-top:12px"><strong>Moderate risk.</strong> In '+Math.round(mc.ruinProb*100)+'% of scenarios your money runs out before 90. You\'re close but a buffer would help.</div>':
     '<div class="alert o" style="margin-top:12px"><strong>On track.</strong> '+survPct+'% confidence your savings last to 90. Black swan adjusted: '+survPctBS+'%.</div>')+uwAlert;
 
@@ -1305,37 +1337,19 @@ function renderStress(mc){
     '<div class="sb"><div class="l">Average Recovery</div><div class="v" style="color:var(--or)">'+Math.round(avgRec)+' yrs</div><div class="s">Mean across all sims</div></div>'+
     '<div class="sb"><div class="l">Slowest Recovery</div><div class="v" style="color:var(--rd)">'+Math.round(worstRec)+' yrs</div><div class="s">Worst case</div></div>';
 
-  // 4. Spending sustainability — how long does money last?
-  var annExp=p.moExp*12;
-  var retReturn=0.05; // conservative 60/40 in retirement
-  var ssCOLA=0.025; // SS cost of living adjustment ~2.5%/yr
-  // Worst 10% portfolio
-  var p10Bal=mc.p10.totalInv;
-  var medBal=mc.p50.totalInv;
-  function yearsLast(startBal){
-    var bal=startBal;
-    var ssAnn=ss.pia*12; // annual SS benefit
-    var penAnn=p.pn*12; // annual pension
-    for(var y=0;y<50;y++){
-      var spend=annExp*Math.pow(1+p.inf,y); // inflation-adjusted spending
-      var ssIncome=ssAnn*Math.pow(1+ssCOLA,y); // SS with COLA
-      var penIncome=penAnn; // pension (no COLA assumed)
-      var netSpend=Math.max(0,spend-ssIncome-penIncome); // what investments must cover
-      bal=bal*(1+retReturn)-netSpend;
-      if(bal<=0)return y;
-    }
-    return 50; // lasts 50+ years
-  }
-  var p10Years=yearsLast(p10Bal);
-  var medYears=yearsLast(medBal);
-  var p10Age=p.ra+p10Years;
-  var medAge=p.ra+medYears;
+  // 4. Spending sustainability: how long does money last?
+  // Read straight from the retirement simulations: the age by which 10% and 50%
+  // of paths have run out of money.
+  function depAt(q){return mc.deplete[Math.floor(q*(mc.deplete.length-1))];}
+  function ageTxt(a){return a>95?'95+':String(a);}
+  var p10Age=depAt(0.10),medAge=depAt(0.50);
 
-  $('stressLongevity').innerHTML=
-    '<div class="sb"><div class="l">Worst 10% Scenario</div><div class="v" style="color:'+(p10Age<85?'var(--rd)':p10Age<95?'var(--or)':'var(--gn)')+'">Age '+(p10Years>=50?'95+':p10Age)+'</div><div class="s">'+fmt(p10Bal)+' at '+fmt(p.moExp)+'/mo</div></div>'+
-    '<div class="sb"><div class="l">Median Scenario</div><div class="v" style="color:'+(medAge<85?'var(--rd)':medAge<95?'var(--or)':'var(--gn)')+'">Age '+(medYears>=50?'95+':medAge)+'</div><div class="s">'+fmt(medBal)+' at '+fmt(p.moExp)+'/mo</div></div>'+
+  $('stressLongevity').innerHTML=!(p.moExp>0)?
+    '<div class="alert i" style="grid-column:1/-1"><strong>Add your retirement expenses.</strong> Set Monthly Living Expenses on My Plan to see how long your savings last.</div>':
+    '<div class="sb"><div class="l">Worst 10% Scenario</div><div class="v" style="color:'+(p10Age<85?'var(--rd)':p10Age<95?'var(--or)':'var(--gn)')+'">Age '+ageTxt(p10Age)+'</div><div class="s">'+fmt(p.moExp)+'/mo spending</div></div>'+
+    '<div class="sb"><div class="l">Median Scenario</div><div class="v" style="color:'+(medAge<85?'var(--rd)':medAge<95?'var(--or)':'var(--gn)')+'">Age '+ageTxt(medAge)+'</div><div class="s">'+fmt(p.moExp)+'/mo spending</div></div>'+
     (p10Age<90?'<div class="alert d" style="grid-column:1/-1"><strong>Warning: You may outlive your savings.</strong> In the worst 10% of scenarios, your money runs out at age '+p10Age+'. Consider increasing contributions, reducing expenses, or working longer.</div>':
-    '<div class="alert o" style="grid-column:1/-1"><strong>Your savings appear sustainable.</strong> Even in bad scenarios, your money lasts past age '+(p10Years>=50?'95+':p10Age)+' at '+fmt(p.moExp)+'/month spending.</div>');
+    '<div class="alert o" style="grid-column:1/-1"><strong>Your savings appear sustainable.</strong> Even in bad scenarios, your money lasts past age '+ageTxt(p10Age)+' at '+fmt(p.moExp)+'/month spending.</div>');
 
   // 5. Sequence of returns risk
   var earlyMC=runMC(p,200,{crash:true,bucket:ST.bucket,cAge:Math.min(p.age+5,p.ra-2),cMag:-0.37});
@@ -1351,12 +1365,13 @@ function renderStress(mc){
     '<div class="alert '+(Math.abs(seqCost)>50000?'d':'w')+'"><strong>Timing cost: '+fmt(Math.abs(seqCost))+'</strong> — A -37% crash at age '+(p.ra-2)+' costs you '+fmt(Math.abs(noCrashMC.p50.nw-lateMC.p50.nw))+' compared to no crash. The same crash at age '+(Math.min(p.age+5,p.ra-2))+' costs only '+fmt(Math.abs(noCrashMC.p50.nw-earlyMC.p50.nw))+'. This is why the bucket strategy matters most in your final years.'+(ST.bucket?' <strong style="color:var(--gn)">Bucket strategy is ON — protecting you.</strong>':'')+'</div>';
 
   // 6. Monthly income shortfall
-  var p10Income=mc.p10.totalInv*0.04/12+ss.pia+p.pn;
-  var medIncome=mc.p50.totalInv*0.04/12+ss.pia+p.pn;
+  var p10Income=mc.p10.totalInv*mc.safeRate/12+ss.pia+p.pn;
+  var medIncome=mc.p50.totalInv*mc.safeRate/12+ss.pia+p.pn;
   var p10Gap=p.moExp-p10Income;
   var medGap=p.moExp-medIncome;
 
-  $('stressShortfall').innerHTML=
+  $('stressShortfall').innerHTML=!(p.moExp>0)?
+    '<div class="alert i"><strong>Add your retirement expenses.</strong> Set Monthly Living Expenses on My Plan to compare your income against your spending.</div>':
     '<table class="ctbl"><tr><th>Scenario</th><th style="text-align:right">Monthly Income</th><th style="text-align:right">Monthly Expenses</th><th style="text-align:right">Gap</th></tr>'+
     '<tr><td>Worst 10%</td><td class="n">'+fmt(p10Income)+'</td><td class="n">'+fmt(p.moExp)+'</td><td class="n" style="color:'+(p10Gap>0?'var(--rd)':'var(--gn)')+'">'+
     (p10Gap>0?'-'+fmt(p10Gap)+' shortfall':'+'+fmt(-p10Gap)+' surplus')+'</td></tr>'+

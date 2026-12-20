@@ -1,10 +1,11 @@
-var CACHE_NAME = 'finng-retire-v15';
+var CACHE_NAME = 'finng-retire-v16';
 var ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './icon-192.png',
-  './icon-512.png'
+  './icon-512.png',
+  './logo.png'
 ];
 
 self.addEventListener('install', function(event) {

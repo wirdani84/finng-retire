@@ -819,7 +819,9 @@ function runMC(p,nSim,ov){
   var cMag=ov.cMag||(gv('cm')/100)||(-0.37);
   var jlProb=(gv('jl')||30)/100;
   var bStart=gv('ba')||58;
-  var yrs=p.ra-p.age;
+  // Retirement starts at the chosen age, or now if that age has already passed
+  var raEff=Math.max(p.ra,p.age);
+  var yrs=raEff-p.age;
   var results=[],paths=[],mkts=[];
   var ruinCount=0;
   var totalVolDrag=0;
@@ -828,7 +830,7 @@ function runMC(p,nSim,ov){
     var bE=p.bal401k||0,bR=p.balRoth||0,bT=p.balTrad||0,b4=p.bal457||0,bH=p.balHSA||0,bX=p.balTx||0;
     var sal=p.sal,mBal=p.mb;
     var path=[];
-    var mp=marketPath(p,yrs+Math.max(0,100-p.ra));
+    var mp=marketPath(p,yrs+Math.max(0,100-raEff));
     var logReturns=[];
 
     for(var y=0;y<yrs;y++){
@@ -901,8 +903,8 @@ function runMC(p,nSim,ov){
   // on, all stocks with it off.
   var ssR=calcSS(p.uy+yrs,p.sal,p.sg);
   var sRet=bucketOn?0.4:1.0;
-  var retYears=Math.max(0,100-p.ra);
-  var ruinYears=Math.max(0,90-p.ra);
+  var retYears=Math.max(0,100-raEff);
+  var ruinYears=Math.max(0,90-raEff);
   var depletion=[],maxRates=[];
   for(var s=0;s<nSim;s++){
     var mk=mkts[s];
@@ -914,10 +916,10 @@ function runMC(p,nSim,ov){
       var r=sRet*mk.s[t]+(1-sRet)*mk.b[t]-p.fee;
       if(outAge===Infinity){
         var spend=p.moExp*12*ci;
-        var inc=(p.ra+ry>=67?ssR.pia*12*ci:0)+p.pn*12; // Social Security from 67, the age its estimate is for
+        var inc=(raEff+ry>=67?ssR.pia*12*ci:0)+p.pn*12; // Social Security from 67, the age its estimate is for
         var need=Math.max(0,spend-inc);
         bal=bal*(1+r)-need;
-        if(bal<0||(bal<=0&&need>0))outAge=p.ra+ry;
+        if(bal<0||(bal<=0&&need>0))outAge=raEff+ry;
       }
       // The largest inflation-adjusted withdrawal, as a share of the starting
       // balance, that this path sustains until 90
@@ -954,7 +956,7 @@ function runMC(p,nSim,ov){
 // ===== RENDERERS =====
 function renderDash(p,mc){
   var m=mc.p50;
-  var yrs=p.ra-p.age;
+  var yrs=Math.max(0,p.ra-p.age);
   var totalYrs=p.uy+yrs;
   var ss=calcSS(totalYrs,p.sal,p.sg);
   var inv=m.totalInv;
@@ -1195,7 +1197,7 @@ function renderLeave(p){
 
 function renderSim(mc){
   var p=getP();
-  var yrs=p.ra-p.age;
+  var yrs=Math.max(0,p.ra-p.age);
   var inflFactor=Math.pow(1+p.inf,yrs);
   var n=mc.all.length;
 
@@ -1290,7 +1292,7 @@ function renderSim(mc){
 // ===== STRESS TEST =====
 function renderStress(mc){
   var p=getP();
-  var yrs=p.ra-p.age;
+  var yrs=Math.max(0,p.ra-p.age);
   var inflFactor=Math.pow(1+p.inf,yrs);
   var n=mc.all.length;
   var ss=calcSS(p.uy+yrs,p.sal,p.sg);
@@ -1466,7 +1468,7 @@ function runSSClaim(){
 // ===== CATCH-UP CONTRIBUTIONS =====
 function runCatchup(){
   var p=getP();
-  var yrs=p.ra-p.age;
+  var yrs=Math.max(0,p.ra-p.age);
   // Scenario 1: No catch-up (current model)
   var mc1=runMC(p,200);
   var base=mc1.p50.totalInv;
@@ -1639,7 +1641,7 @@ function exportPDF(){
   var p=getP();
   var mc=runMC(p);
   var m=mc.p50;
-  var yrs=p.ra-p.age;
+  var yrs=Math.max(0,p.ra-p.age);
   var inflFactor=Math.pow(1+p.inf,yrs);
   var ss=calcSS(p.uy+yrs,p.sal,p.sg);
   var moInv=m.totalInv*0.04/12;

@@ -21,7 +21,7 @@
 <link rel="manifest" href="manifest.json">
 <title>FinnG Retire - Comprehensive Retirement Planner</title>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@400;500;600;700&display=swap');
 /* Palette sampled from the FinnG logo: gear violet, gear-core teal, wordmark pink, wordmark indigo. */
 :root{
 --bg:#0b0718;--bg2:#13131c;--card:#140c28;--card2:#1c1136;--bdr:#2e1f4f;--bdr2:#241745;
@@ -31,7 +31,7 @@
 --grad-pro:linear-gradient(135deg,#f59e0b 0%,#ef4444 100%);--ink-pro:#1a1004;
 --glass:rgba(255,255,255,.07);--glass-up:rgba(255,255,255,.11);--glass-edge:rgba(255,255,255,.13);
 --t1:#f6f2fd;--t2:#c2b4da;--t3:#94a3b8;--t4:#8d7dab;
---font:'Figtree',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+--font:'Bai Jamjuree',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
 color-scheme:dark}
 *{margin:0;padding:0;box-sizing:border-box}
 body{background:var(--bg);color:var(--t1);font-family:var(--font);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
@@ -145,7 +145,7 @@ color:var(--or);font-size:15px;font-weight:600;font-family:var(--font);text-alig
 .pro-gate{background:var(--card2);border:1px solid var(--bdr);border-top:2px solid var(--or);border-radius:14px;padding:40px 26px;text-align:center;margin-bottom:14px}
 .pro-gate h3{color:var(--or);font-size:21px;font-weight:700;margin-bottom:10px}
 .pro-gate p{color:var(--t2);font-size:13.5px;line-height:1.8;margin-bottom:16px}
-.pro-gate .price{font-size:42px;font-weight:800;letter-spacing:-.03em;color:var(--t1);margin-bottom:4px}
+.pro-gate .price{font-size:42px;font-weight:700;letter-spacing:-.03em;color:var(--t1);margin-bottom:4px}
 .pro-gate .price-sub{font-size:13px;font-weight:500;color:var(--t4);margin-bottom:20px}
 .scenario-card{background:var(--card2);border:1px solid var(--bdr);border-radius:10px;padding:15px 17px;margin-bottom:10px;
 display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
@@ -160,7 +160,7 @@ color:var(--t2);font-size:12.5px;font-weight:600;font-family:var(--font);transit
 .subtab:hover{color:var(--t1);background:rgba(167,139,250,.08)}
 .subtab.proplus-tab:not(.unlocked){opacity:.55;position:relative}
 .subtab.proplus-tab:not(.unlocked)::after{content:'PRO+';font-size:8px;position:absolute;top:3px;right:5px;
-background:var(--grad-pro);color:var(--ink-pro);padding:1px 5px;border-radius:3px;font-weight:800}
+background:var(--grad-pro);color:var(--ink-pro);padding:1px 5px;border-radius:3px;font-weight:700}
 .subtab.proplus-tab.unlocked{opacity:1}
 .subpanel{display:none}
 .subpanel.active{display:block}
@@ -427,7 +427,7 @@ table{color:#000}
         <div style="background:var(--bg);border-radius:8px;padding:10px;border:1px solid var(--bdr)"><div style="font-size:10px;font-weight:700;color:var(--cy)">Loss/Recovery Math</div><div style="font-size:9px;color:var(--t3)">Personalized impact table</div></div>
       </div>
       <div style="text-align:center;margin:20px 0">
-        <div style="font-size:42px;font-weight:800;color:var(--t1)">$10</div>
+        <div style="font-size:42px;font-weight:700;color:var(--t1)">$10</div>
         <div style="font-size:13px;color:var(--t3);margin-bottom:4px">per year · cancel anytime</div>
         <div style="font-size:11px;color:var(--cy)">All 8 features + annual formula updates</div>
       </div>
@@ -1077,8 +1077,8 @@ function renderDash(p,mc){
 }
 
 function emptyChart(W,H,msg){
-  return '<text x="'+(W/2)+'" y="'+(H/2-6)+'" text-anchor="middle" fill="#94a3b8" font-size="13" font-family="Figtree">Nothing to plot yet</text>'+
-    '<text x="'+(W/2)+'" y="'+(H/2+16)+'" text-anchor="middle" fill="#8d7dab" font-size="11" font-family="Figtree">'+msg+'</text>';
+  return '<text x="'+(W/2)+'" y="'+(H/2-6)+'" text-anchor="middle" fill="#94a3b8" font-size="13" font-family="Bai Jamjuree, sans-serif">Nothing to plot yet</text>'+
+    '<text x="'+(W/2)+'" y="'+(H/2+16)+'" text-anchor="middle" fill="#8d7dab" font-size="11" font-family="Bai Jamjuree, sans-serif">'+msg+'</text>';
 }
 
 function renderChart(mc,p){
@@ -1095,9 +1095,9 @@ function renderChart(mc,p){
   function x(i){return pad.l+(i/(yrs-1))*cW;}
   function y(v){return pad.t+cH-(v/mx)*cH;}
   var h='';
-  for(var i=0;i<=4;i++){var v=mx*i/4;h+='<line x1="'+pad.l+'" y1="'+y(v)+'" x2="'+(W-pad.r)+'" y2="'+y(v)+'" stroke="#2e1f4f" stroke-width="0.5"/><text x="'+(pad.l-5)+'" y="'+(y(v)+4)+'" text-anchor="end" fill="#94a3b8" font-size="8" font-family="Figtree">'+fmt(v)+'</text>';}
+  for(var i=0;i<=4;i++){var v=mx*i/4;h+='<line x1="'+pad.l+'" y1="'+y(v)+'" x2="'+(W-pad.r)+'" y2="'+y(v)+'" stroke="#2e1f4f" stroke-width="0.5"/><text x="'+(pad.l-5)+'" y="'+(y(v)+4)+'" text-anchor="end" fill="#94a3b8" font-size="8" font-family="Bai Jamjuree, sans-serif">'+fmt(v)+'</text>';}
   var pts=[0,Math.floor(yrs/4),Math.floor(yrs/2),Math.floor(3*yrs/4),yrs-1];
-  for(var j=0;j<pts.length;j++){var i=pts[j];h+='<text x="'+x(i)+'" y="'+(H-5)+'" text-anchor="middle" fill="#94a3b8" font-size="9" font-family="Figtree">'+(p.age+i+1)+'</text>';}
+  for(var j=0;j<pts.length;j++){var i=pts[j];h+='<text x="'+x(i)+'" y="'+(H-5)+'" text-anchor="middle" fill="#94a3b8" font-size="9" font-family="Bai Jamjuree, sans-serif">'+(p.age+i+1)+'</text>';}
   var b1='';for(var i=0;i<bands.length;i++){b1+=(i?'L':'M')+x(i)+','+y(bands[i].p25);}for(var i=bands.length-1;i>=0;i--){b1+='L'+x(i)+','+y(bands[i].p75);}
   h+='<path d="'+b1+'Z" fill="#6b3fd4" opacity="0.12"/>';
   var med='';for(var i=0;i<bands.length;i++){med+=(i?'L':'M')+x(i)+','+y(bands[i].p50);}
@@ -1225,9 +1225,9 @@ function renderSim(mc){
   var svgH='';
   // Y-axis
   for(var i=0;i<=3;i++){var v=smMax*i/3;svgH+='<line x1="'+pad.l+'" y1="'+dy(v)+'" x2="'+(W-pad.r)+'" y2="'+dy(v)+'" stroke="#2e1f4f" stroke-width="0.5"/>';}
-  svgH+='<text x="'+(pad.l-5)+'" y="'+(pad.t-5)+'" text-anchor="end" fill="#94a3b8" font-size="8" font-family="Figtree">Probability</text>';
+  svgH+='<text x="'+(pad.l-5)+'" y="'+(pad.t-5)+'" text-anchor="end" fill="#94a3b8" font-size="8" font-family="Bai Jamjuree, sans-serif">Probability</text>';
   // X-axis labels
-  for(var i=0;i<=4;i++){var val=mn+(rng*i/4);svgH+='<text x="'+dx(i*(nBins-1)/4)+'" y="'+(H-5)+'" text-anchor="middle" fill="#94a3b8" font-size="8" font-family="Figtree">'+fmt(val)+'</text>';}
+  for(var i=0;i<=4;i++){var val=mn+(rng*i/4);svgH+='<text x="'+dx(i*(nBins-1)/4)+'" y="'+(H-5)+'" text-anchor="middle" fill="#94a3b8" font-size="8" font-family="Bai Jamjuree, sans-serif">'+fmt(val)+'</text>';}
   // Filled area under curve
   var areaPath='M'+dx(0)+','+dy(0);
   for(var i=0;i<nBins;i++){areaPath+='L'+dx(i)+','+dy(sm[i]);}
@@ -1240,15 +1240,15 @@ function renderSim(mc){
   // Median marker
   var medIdx=Math.floor((mc.p50.nw-mn)/rng*nBins);medIdx=Math.min(nBins-1,Math.max(0,medIdx));
   svgH+='<line x1="'+dx(medIdx)+'" y1="'+pad.t+'" x2="'+dx(medIdx)+'" y2="'+(H-pad.b)+'" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="4,3"/>';
-  svgH+='<text x="'+dx(medIdx)+'" y="'+(pad.t-4)+'" text-anchor="middle" fill="#f59e0b" font-size="9" font-family="Figtree">Median: '+fmt(mc.p50.nw)+'</text>';
+  svgH+='<text x="'+dx(medIdx)+'" y="'+(pad.t-4)+'" text-anchor="middle" fill="#f59e0b" font-size="9" font-family="Bai Jamjuree, sans-serif">Median: '+fmt(mc.p50.nw)+'</text>';
   // P10 marker
   var p10Idx=Math.floor((mc.p10.nw-mn)/rng*nBins);p10Idx=Math.min(nBins-1,Math.max(0,p10Idx));
   svgH+='<line x1="'+dx(p10Idx)+'" y1="'+pad.t+'" x2="'+dx(p10Idx)+'" y2="'+(H-pad.b)+'" stroke="#ef4444" stroke-width="1" stroke-dasharray="3,3"/>';
-  svgH+='<text x="'+Math.max(pad.l+30,dx(p10Idx))+'" y="'+(pad.t+12)+'" text-anchor="middle" fill="#ef4444" font-size="8" font-family="Figtree">P10</text>';
+  svgH+='<text x="'+Math.max(pad.l+30,dx(p10Idx))+'" y="'+(pad.t+12)+'" text-anchor="middle" fill="#ef4444" font-size="8" font-family="Bai Jamjuree, sans-serif">P10</text>';
   // P90 marker
   var p90Idx=Math.floor((mc.p90.nw-mn)/rng*nBins);p90Idx=Math.min(nBins-1,Math.max(0,p90Idx));
   svgH+='<line x1="'+dx(p90Idx)+'" y1="'+pad.t+'" x2="'+dx(p90Idx)+'" y2="'+(H-pad.b)+'" stroke="#22b8d4" stroke-width="1" stroke-dasharray="3,3"/>';
-  svgH+='<text x="'+Math.min(W-pad.r-30,dx(p90Idx))+'" y="'+(pad.t+12)+'" text-anchor="middle" fill="#22b8d4" font-size="8" font-family="Figtree">P90</text>';
+  svgH+='<text x="'+Math.min(W-pad.r-30,dx(p90Idx))+'" y="'+(pad.t+12)+'" text-anchor="middle" fill="#22b8d4" font-size="8" font-family="Bai Jamjuree, sans-serif">P90</text>';
   // Gradient def
   svgH='<defs><linearGradient id="distGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#a78bfa" stop-opacity="0.6"/><stop offset="100%" stop-color="#a78bfa" stop-opacity="0.05"/></linearGradient></defs>'+svgH;
   $('distSvg').innerHTML=svgH;
@@ -1638,11 +1638,11 @@ function exportPDF(){
 
   var w=window.open('','_blank');
   w.document.write('<!DOCTYPE html><html><head><title>FinnG Retire — Your Retirement Plan</title>');
-  w.document.write('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap">');
-  w.document.write('<style>body{font-family:Figtree,Segoe UI,Arial,sans-serif;max-width:800px;margin:0 auto;padding:40px;color:#1a1a2e;line-height:1.6}');
+  w.document.write('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@400;500;600;700&display=swap">');
+  w.document.write('<style>body{font-family:Bai Jamjuree,Segoe UI,Arial,sans-serif;max-width:800px;margin:0 auto;padding:40px;color:#1a1a2e;line-height:1.6}');
   w.document.write('h1{color:#3b5de7;border-bottom:3px solid #3b5de7;padding-bottom:10px}h2{color:#6b3fd4;margin-top:30px}');
   w.document.write('table{width:100%;border-collapse:collapse;margin:16px 0}th,td{padding:10px 14px;text-align:left;border-bottom:1px solid #e2e8f0}th{background:#f1f5f9;font-weight:600}');
-  w.document.write('.val{text-align:right;font-family:Figtree,Segoe UI,Arial,sans-serif;font-variant-numeric:tabular-nums;font-size:15px}.highlight{background:#eff6ff}.warn{color:#dc2626}.good{color:#059669}');
+  w.document.write('.val{text-align:right;font-family:Bai Jamjuree,Segoe UI,Arial,sans-serif;font-variant-numeric:tabular-nums;font-size:15px}.highlight{background:#eff6ff}.warn{color:#dc2626}.good{color:#059669}');
   w.document.write('.footer{margin-top:40px;padding-top:20px;border-top:1px solid #e2e8f0;font-size:11px;color:#94a3b8}');
   w.document.write('@media print{body{padding:20px}}</style></head><body>');
 

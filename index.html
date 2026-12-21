@@ -194,7 +194,7 @@ table{color:#000}
     <h1><img src="logo.png" alt="FinnG Retire — Projection Calculator"></h1>
   </div>
 </div>
-<div class="hdr-sub">For US citizens and international workers &middot; Monte Carlo &middot; Tax Modeling &middot; Inflation &middot; Healthcare &middot; Fat-Tail Distributions</div>
+<div class="hdr-sub">For US citizens and international workers &middot; Monte Carlo &middot; Tax Modeling &middot; Inflation &middot; Healthcare &middot; 150 Years of Market History</div>
 <div class="tabs" id="tabBar"></div>
 
 <div id="tab-plan">
@@ -253,7 +253,8 @@ table{color:#000}
     <div class="sl"><div class="sl-h"><span class="sl-l">Stock Return (annual)</span><span class="sl-v" id="v-rstock">8.00%</span></div><input type="range" id="s-rstock" min="0" max="15" step="0.01" value="8"></div>
     <div class="sl"><div class="sl-h"><span class="sl-l">Bond Return (annual)</span><span class="sl-v" id="v-rbond">4.00%</span></div><input type="range" id="s-rbond" min="0" max="8" step="0.01" value="4"></div>
     <div class="sl"><div class="sl-h"><span class="sl-l">Cash Return (annual)</span><span class="sl-v" id="v-rcash">2.00%</span></div><input type="range" id="s-rcash" min="0" max="5" step="0.01" value="2"></div>
-    <p class="note">Default stock return is 8% (historical S&amp;P 500 average). The simulator uses these as base rates and adds volatility through fat-tail distributions.</p>
+    <div class="sl"><div class="sl-h"><span class="sl-l">Annual Fund Fees</span><span class="sl-v" id="v-fee">0.25%</span></div><input type="range" id="s-fee" min="0" max="2" step="0.01" value="0.25"></div>
+    <p class="note">These are long-run compound averages before fees, including inflation. From 1872 to 2022, U.S. stocks returned about 9.1% a year and 10-year Treasury bonds about 4.6% (Robert Shiller's data). For the first 10 years the simulator starts from today's conditions: bonds earn around today's 10-year yield, inflation starts from its current rate, and stocks are adjusted for today's high prices relative to earnings. Fees are taken off every year's return.</p>
   </div>
   <button class="btn" id="btnCalc">CALCULATE →</button>
 </div>
@@ -274,8 +275,8 @@ table{color:#000}
 <div id="resultsSection">
   <div style="margin:24px 0 16px;border-top:2px solid var(--cy);padding-top:16px"><span style="font-size:16px;font-weight:700;color:var(--cy);letter-spacing:1px">YOUR RESULTS</span></div>
   <div class="card"><div class="ct cyan"><span class="d"></span>Net Worth at Retirement</div><div class="g3" id="nwStats"></div></div>
-  <div class="card" style="border:2px solid var(--cy)"><div class="ct cyan"><span class="d"></span>Will Your Money Last? — 7-Layer Analysis</div><div id="layerStats"></div></div>
-  <div class="card" style="border:1px solid var(--or)"><div class="ct orange"><span class="d"></span>Risk Analysis — What Could Go Wrong</div><div class="g2" id="dashRisk"></div><p class="note" style="margin-top:10px">These probabilities come from 500 Monte Carlo simulations using fat-tail distributions (Student's t, 5 df) which model crashes 2-3x more often than standard calculators. This is closer to how real markets behave.</p></div>
+  <div class="card" style="border:2px solid var(--cy)"><div class="ct cyan"><span class="d"></span>Will Your Money Last?</div><div id="layerStats"></div></div>
+  <div class="card" style="border:1px solid var(--or)"><div class="ct orange"><span class="d"></span>Risk Analysis — What Could Go Wrong</div><div class="g2" id="dashRisk"></div><p class="note" style="margin-top:10px">These probabilities come from 500 simulations that replay stretches of real U.S. market history since 1872, including the Depression, the 1970s and 2008, starting from today's inflation, bond yields and stock prices.</p></div>
   <div class="card"><div class="ct green"><span class="d"></span>Monthly Retirement Income</div><div id="incTbl"></div></div>
   <div class="card"><div class="ct purple"><span class="d"></span>Mortgage Payoff Tracker</div><div id="mortTbl"></div></div>
   <div class="card"><div class="ct cyan"><span class="d"></span>Projection (500 Simulations)</div><svg id="chart" viewBox="0 0 720 210" style="width:100%;height:auto"></svg></div>
@@ -543,13 +544,13 @@ table{color:#000}
   <div class="card" style="border:1px solid var(--cy)"><div class="ct cyan"><span class="d"></span>Our Principles</div>
     <p style="font-size:13px;color:var(--t2);line-height:1.8;margin-bottom:12px"><strong style="color:var(--cy)">Affordable for everyone.</strong> FinnG believes retirement planning tools should not cost hundreds or thousands of dollars. The core calculator is completely free with no limits, no trial period, no feature walls on the essentials. PRO+ is $10/year because we think that's an affordable price for premium features.</p>
     <p style="font-size:13px;color:var(--t2);line-height:1.8;margin-bottom:12px"><strong style="color:var(--cy)">Privacy is not negotiable.</strong> Everything runs in your browser. No data is sent to any server. No account required. No login. No tracking. No cookies. No analytics. Your salary, your savings, your Social Security estimates: none of it ever leaves your device. We can't see your data because we never receive it. This is by design, not by policy.</p>
-    <p style="font-size:13px;color:var(--t2);line-height:1.8"><strong style="color:var(--cy)">Just pure math.</strong> We don't inflate projections to make you feel good. Our 7-layer Monte Carlo engine uses regime-switching markets, fat-tail distributions, correlated asset crashes, and a black swan safety margin. We show ruin probability - the chance your money runs out - because that's the number that actually matters. Every data source is cited. Every limitation is documented.</p>
+    <p style="font-size:13px;color:var(--t2);line-height:1.8"><strong style="color:var(--cy)">Just pure math.</strong> We don't inflate projections to make you feel good. Our Monte Carlo engine replays real U.S. market history since 1872, with stocks, bonds and inflation moving together as they actually did, starts from today's inflation, bond yields and stock prices, and allows for uncertainty in long-run returns. We show ruin probability - the chance your money runs out - because that's the number that actually matters. Every data source is cited. Every limitation is documented.</p>
   </div>
 
   <div class="card"><div class="ct orange"><span class="d"></span>Pricing</div>
     <table class="ctbl">
       <tr><th style="width:50%">Feature</th><th style="text-align:center;width:25%">Free</th><th style="text-align:center;width:25%">PRO+ ($10/yr)</th></tr>
-      <tr><td>7-Layer Monte Carlo (500 sims)</td><td class="n" style="color:var(--gn)">Included</td><td class="n" style="color:var(--gn)">Included</td></tr>
+      <tr><td>Monte Carlo on 150 years of market history (500 sims)</td><td class="n" style="color:var(--gn)">Included</td><td class="n" style="color:var(--gn)">Included</td></tr>
       <tr><td>Dashboard, Charts, Risk Analysis</td><td class="n" style="color:var(--gn)">Included</td><td class="n" style="color:var(--gn)">Included</td></tr>
       <tr><td>Stress Test (CVaR, Drawdown, Sustainability)</td><td class="n" style="color:var(--gn)">Included</td><td class="n" style="color:var(--gn)">Included</td></tr>
       <tr><td>SS Tracker, Totalization, Leave US</td><td class="n" style="color:var(--gn)">Included</td><td class="n" style="color:var(--gn)">Included</td></tr>
@@ -581,14 +582,18 @@ table{color:#000}
       <tr><td>RMD start age</td><td>SECURE 2.0 Act</td><td class="n">73 or 75</td></tr>
       <tr><td>Withdrawal rule</td><td>Trinity Study (1998)</td><td class="n">4% annually</td></tr>
       <tr><td>Healthcare estimate</td><td>Fidelity Retiree Study</td><td class="n">$315k+ lifetime</td></tr>
+      <tr><td>Stock, bond & inflation history (1872-2022)</td><td>Robert J. Shiller, U.S. Stock Market Data</td><td class="n">9.1% / 4.6% / 2.1%</td></tr>
+      <tr><td>Starting inflation (Nov 2026)</td><td>BLS Consumer Price Index</td><td class="n">3.7%</td></tr>
+      <tr><td>Starting 10-year Treasury yield (Dec 2026)</td><td>Federal Reserve (FRED DGS10)</td><td class="n">4.99%</td></tr>
+      <tr><td>Starting stock valuation (Dec 2026)</td><td>Shiller P/E10 (CAPE)</td><td class="n">38.3</td></tr>
     </table>
     <p class="note" style="margin-top:10px">Last verified: 2026. PRO+ subscribers receive updated data every January.</p>
   </div>
 
   <div class="card"><div class="ct orange"><span class="d"></span>Known Limitations</div>
     <p style="font-size:12px;color:var(--t2);line-height:1.8;margin-bottom:10px">This tool uses mathematical models and historical patterns to project possible outcomes. All projections are estimates. Specific limitations include:</p>
-    <p style="font-size:12px;color:var(--t2);line-height:1.8;margin-bottom:6px"><strong>Moderate impact:</strong> No behavioral risk modeling (assumes you hold through crashes). SS taxation simplified (uses 85% always). Healthcare costs are flat by age. No estate tax for non-citizens ($60k vs $13.6M exemption).</p>
-    <p style="font-size:12px;color:var(--t2);line-height:1.8;margin-bottom:6px"><strong>Low impact:</strong> Volatility scaling is approximate. Single inflation rate (no category-specific). Dual-state tax is simplified. Total employer+employee cap ($72k) not enforced.</p>
+    <p style="font-size:12px;color:var(--t2);line-height:1.8;margin-bottom:6px"><strong>Moderate impact:</strong> Market history is U.S.-only, and the U.S. was one of history's best-performing markets. No behavioral risk modeling (assumes you hold through crashes). SS taxation simplified (uses 85% always). Healthcare costs are flat by age. No estate tax for non-citizens ($60k vs $13.6M exemption).</p>
+    <p style="font-size:12px;color:var(--t2);line-height:1.8;margin-bottom:6px"><strong>Low impact:</strong> Historical prices are monthly averages, which slightly smooth yearly swings. Starting conditions are as of December 2026, not live. One fee rate for all accounts. Single inflation rate (no category-specific). Dual-state tax is simplified. Total employer+employee cap ($72k) not enforced.</p>
     <p style="font-size:12px;color:var(--t2);line-height:1.8"><strong>Out of scope:</strong> Divorce, disability, annuities, cryptocurrency, estate planning, state-specific Medicaid rules. These require professional advice specific to your situation.</p>
   </div>
 
@@ -622,7 +627,7 @@ var PRO_UNLOCKED=false;
 var PROPLUS_UNLOCKED=false;
 var FORMULA_YEAR='2026';
 // Change this line whenever you deploy an update.
-var LAST_UPDATED='December 20, 2026';
+var LAST_UPDATED='December 21, 2026';
 
 function checkProCode(code){
   var c=code.trim().toUpperCase();
@@ -686,6 +691,7 @@ function getP(){
     inf:gv('inf')/100,stTax:Number($('s-st').value)/100,
     st2Tax:Number($('s-st2').value)/100,
     rStock:(gv('rstock')||8)/100, rBond:(gv('rbond')||4)/100, rCash:(gv('rcash')||2)/100,
+    fee:gv('fee')/100,
     filing:$('s-filing')?$('s-filing').value:'single',
     bal401k:gv('bal401k')||0, balRoth:gv('balRoth')||0, balTrad:gv('balTrad')||0,
     bal457:gv('bal457b')||0, balHSA:gv('balHSA')||0, balTx:gv('balTx')||0,
@@ -744,56 +750,67 @@ function rmdFactor(age){
   return factors[age]||Math.max(10,27-(age-72));
 }
 
-// ===== FAT-TAIL RANDOM (Student's t, df=5) =====
-function randT(df){
-  var u1=Math.random(),u2=Math.random();
-  var z=Math.sqrt(-2*Math.log(u1))*Math.cos(2*Math.PI*u2);
-  var chi=0;
-  for(var i=0;i<df;i++){
-    var a=Math.random(),b=Math.random();
-    var n=Math.sqrt(-2*Math.log(a))*Math.cos(2*Math.PI*b);
-    chi+=n*n;
+// Robert J. Shiller, U.S. Stock Market Data (ie_data.xls, saved Sept 2023): calendar years 1872-2022,
+// December-average to December-average. Stocks: S&P Composite total return. Bonds: 10-year Treasury
+// total return. Inflation: CPI. Nominal annual rates as decimals.
+var HIST={first:1872,
+stock:[0.13111,-0.06851,0.10387,0.0327,-0.11769,-0.01971,0.12101,0.4941,0.24111,0.07833,0.0258,-0.03131,-0.13058,0.27176,0.132,-0.02482,0.02114,0.07956,-0.0984,0.22869,0.06166,-0.157,0.02704,0.04994,0.02039,0.17219,0.23527,0.10084,0.19023,0.204,0.05246,-0.14389,0.31609,0.19837,0.07161,-0.29478,0.45116,0.19125,-0.07739,0.05913,0.0822,-0.09313,-0.03296,0.35788,0.0897,-0.25189,0.26212,0.20206,-0.18515,0.15161,0.27277,0.03486,0.2615,0.29154,0.13989,0.35787,0.3813,-0.04206,-0.24013,-0.41776,-0.11045,0.54417,-0.028,0.47016,0.35751,-0.3193,0.22484,0.0201,-0.09665,-0.10742,0.1716,0.27003,0.20018,0.3814,-0.09086,0.04482,0.06871,0.16468,0.27872,0.26798,0.17922,0.00989,0.48056,0.34953,0.06312,-0.09659,0.37779,0.13915,-0.00435,0.30095,-0.09721,0.22189,0.16577,0.12542,-0.08334,0.2094,0.15201,-0.11671,0.02687,0.13653,0.21878,-0.16858,-0.26095,0.38043,0.22519,-0.06305,0.07821,0.1816,0.30229,-0.02499,0.19205,0.23171,0.04722,0.31358,0.24119,-0.00105,0.18796,0.30211,-0.0235,0.22069,0.15506,0.0996,0.00457,0.3842,0.23563,0.31772,0.25492,0.21558,-0.05755,-0.12821,-0.20186,0.22263,0.12816,0.07086,0.14267,0.06313,-0.39233,0.3003,0.14016,0.02105,0.16799,0.29715,0.15863,0.02038,0.11731,0.20912,-0.01821,0.26153,0.18499,0.28261,-0.14985],
+bond:[0.03947,0.06343,0.08532,0.08959,0.06043,0.05443,0.05385,0.05868,0.06643,0.04596,0.03664,0.03759,0.04441,0.04789,0.02406,0.02351,0.05288,0.03892,0.02003,0.03686,0.0256,0.0408,0.05617,0.02642,0.05074,0.03979,0.0536,0.02947,0.03542,0.02572,0.0226,0.02509,0.02779,0.03855,0.01734,0.02083,0.04616,0.02796,0.03358,0.03782,0.00899,0.06363,0.03861,0.05669,0.02948,0.0175,0.04935,0.0133,0.03917,0.10956,0.04505,0.06624,0.05842,0.05424,0.06467,0.03716,0.01374,0.05826,0.03188,0.0083,0.06315,0.05093,0.0588,0.04169,0.02554,0.03631,0.04265,0.03733,0.04445,-0.01805,0.02024,0.02412,0.0337,0.03915,0.01874,0.00741,0.03352,0.02354,0.00392,0.0156,0.01475,0.0492,0.03144,-0.01122,-0.02194,0.07029,-0.02177,-0.02417,0.11612,0.02071,0.05741,0.01785,0.03841,0.00716,0.03173,-0.01639,0.03149,-0.04997,0.17629,0.09937,0.03009,0.04082,0.02588,0.04014,0.16766,0.0157,-0.00578,0.00497,-0.03465,0.09136,0.36452,0.03306,0.15283,0.27614,0.24798,-0.04592,0.08285,0.18487,0.07051,0.1585,0.09679,0.14128,-0.07516,0.24261,0.01939,0.1047,0.15254,-0.06744,0.14805,0.06296,0.13906,0.01923,0.04606,0.02321,0.04112,0.08635,0.19388,-0.06701,0.05785,0.15199,0.04222,-0.07929,0.08976,0.01826,-0.00474,0.03154,-0.00912,0.11269,0.09916,-0.03637,-0.15007],
+infl:[0.02255,-0.05882,-0.05469,-0.04959,-0.01739,-0.11505,-0.14,0.18605,-0.0196,0.07,-0.01869,-0.0762,-0.10309,-0.0115,-0.04651,0.06098,0,-0.05747,0.0122,-0.04819,0.01266,-0.075,-0.06757,0.02899,-0.01409,0,0.01429,0.16901,-0.03614,0.05,0.07143,-0.05555,0.04705,0,0.05618,-0.02127,0.03261,0.10527,-0.0762,-0.02061,0.07368,0.03041,0.01,0.0198,0.12621,0.18103,0.20438,0.14545,0.02646,-0.10825,-0.02312,0.02367,0,0.03468,-0.01117,-0.0226,-0.01156,0.00585,-0.06395,-0.09317,-0.10274,0.00763,0.01515,0.02985,0.01449,0.02857,-0.02778,0,0.00714,0.09929,0.09032,0.02959,0.02299,0.02247,0.18132,0.08837,0.02991,-0.02075,0.05932,0.06,0.00755,0.00749,-0.00743,0.00375,0.02985,0.02899,0.01761,0.0173,0.01361,0.00671,0.01333,0.01645,0.00971,0.01923,0.03459,0.0304,0.0472,0.06197,0.0557,0.03266,0.03406,0.08706,0.12338,0.06936,0.04865,0.06701,0.09018,0.13294,0.12516,0.08922,0.0383,0.03791,0.03949,0.03799,0.01098,0.04434,0.04419,0.04647,0.06106,0.03064,0.02901,0.02748,0.02675,0.02538,0.03322,0.01702,0.01612,0.02685,0.03387,0.01552,0.02377,0.01879,0.03256,0.03416,0.02541,0.04081,0.00091,0.02721,0.01496,0.02962,0.01741,0.01502,0.00756,0.0073,0.02075,0.02109,0.0191,0.02285,0.01362,0.07036,0.06454]};
+
+// Market conditions the first 10 years start from. Update these with each data refresh.
+// Inflation: BLS CPI, 12 months to Nov 2026. Yield: FRED DGS10, Dec 17 2026. CAPE: Shiller P/E10, Dec 2026.
+var MKT={asOf:'December 2026',infl:0.037,yld:0.0499,cape:38.33};
+// Ten-year real stock return vs starting CAPE, fitted on Shiller data (start years 1881-2013):
+// per-year real log return = 0.2375 - 0.0641 x ln(CAPE). Used at half strength, which tested best.
+var CAPE_FIT={a:0.2375,b:-0.0641,strength:0.5};
+
+// Log real returns, their averages, and how much of an inflation surprise carries into the next year
+var HM=(function(){
+  var n=HIST.stock.length,rs=[],rb=[],li=[],ms=0,mb=0,ml=0;
+  for(var k=0;k<n;k++){
+    var l=Math.log(1+HIST.infl[k]);
+    li.push(l);rs.push(Math.log(1+HIST.stock[k])-l);rb.push(Math.log(1+HIST.bond[k])-l);
+    ms+=rs[k];mb+=rb[k];ml+=l;
   }
-  return z/Math.sqrt(chi/df);
+  ms/=n;mb/=n;ml/=n;
+  var num=0,den=0;
+  for(var k=1;k<n;k++){num+=(li[k]-ml)*(li[k-1]-ml);den+=(li[k-1]-ml)*(li[k-1]-ml);}
+  return{n:n,rs:rs,rb:rb,li:li,mrs:ms,mrb:mb,mli:ml,phi:num/den};
+})();
+
+function gauss(){
+  var u=1-Math.random(),v=Math.random();
+  return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);
 }
 
-// ===== MARKET MODEL (shared by saving years and retirement years) =====
-// L2: regime switching between calm and crisis years
-function nextRegime(regime){
-  if(regime==='calm')return Math.random()<0.10?'crisis':'calm';
-  return Math.random()<0.40?'calm':'crisis';
-}
-// L1: fat-tail stock return with regime parameters
-function stockReturn(p,regime){
-  var t5=randT(5);
-  var rMean,rVol;
-  if(regime==='calm'){
-    rMean=p.rStock*1.1;
-    rVol=p.rStock*1.0;
-  }else{
-    rMean=p.rStock*(-0.5);
-    rVol=p.rStock*2.5;
+// One possible future: nominal stock and bond returns and inflation for each year from now.
+// Replays real U.S. history in runs of about 10 consecutive years, shifted so the long-run
+// averages match the sliders. Each path also gets its own stock average (about +/-1 point),
+// because nobody knows the true long-run return. For the first 10 years: inflation starts
+// from today's rate, bonds earn around today's 10-year yield, and stocks are adjusted for
+// today's prices relative to earnings.
+function marketPath(p,years){
+  var n=HM.n,L=10,idx=Math.floor(Math.random()*n);
+  var liT=Math.log(1+p.inf),rsT=Math.log(1+p.rStock)-liT,rbT=Math.log(1+p.rBond)-liT;
+  var dS=0.01*gauss();
+  var tilt=CAPE_FIT.strength*((CAPE_FIT.a+CAPE_FIT.b*Math.log(MKT.cape))-HM.mrs);
+  var gapI=Math.log(1+MKT.infl)-liT,lyld=Math.log(1+MKT.yld);
+  var s=[],b=[],i=[];
+  for(var t=0;t<years;t++){
+    if(t>0)idx=Math.random()<1/L?Math.floor(Math.random()*n):(idx+1)%n;
+    var dl=HM.li[idx]-HM.mli+liT+gapI*Math.pow(HM.phi,t+1);
+    var ds=HM.rs[idx]-HM.mrs+rsT+dS+(t<10?tilt:0);
+    var db=t<10?(HM.rb[idx]-HM.mrb)+(HM.li[idx]-HM.mli)+lyld-dl:HM.rb[idx]-HM.mrb+rbT;
+    s.push(Math.exp(ds+dl)-1);b.push(Math.exp(db+dl)-1);i.push(Math.exp(dl)-1);
   }
-  return Math.max(-0.60,rMean+rVol*t5);
-}
-// L3: correlation stress, bonds fall with stocks in a crisis
-function bondReturn(p,regime,stockRet){
-  var bondRet=p.rBond;
-  if(regime==='crisis'&&stockRet<-0.15){
-    bondRet=p.rBond*0.5+p.rBond*0.3*randT(5);
-    bondRet=Math.max(-0.20,bondRet);
-  }
-  return bondRet;
+  return{s:s,b:b,i:i};
 }
 
-// ===== MONTE CARLO ENGINE (7-Layer) =====
-// L1: Fat-tail returns (Student's t, df=5)
-// L2: Regime switching (calm/crisis modes)
-// L3: Correlation stress (stocks+bonds crash together)
-// L4: Black swan haircut (15% safety margin)
-// L5: Ruin probability (% chance money runs out before 90)
-// L6: Personalized safe withdrawal rate
-// L7: Volatility drag display
+// ===== MONTE CARLO ENGINE =====
+// Each simulation follows one marketPath() through the saving years and retirement.
+// Outputs: net worth at retirement, chance money runs out before 90, safe withdrawal
+// rate, how long money lasts, and volatility drag.
 function runMC(p,nSim,ov){
   nSim=nSim||500;ov=ov||{};
   var crashOn=ov.crash!==undefined?ov.crash:ST.crash;
@@ -803,7 +820,7 @@ function runMC(p,nSim,ov){
   var jlProb=(gv('jl')||30)/100;
   var bStart=gv('ba')||58;
   var yrs=p.ra-p.age;
-  var results=[],paths=[],endRegime=[];
+  var results=[],paths=[],mkts=[];
   var ruinCount=0;
   var totalVolDrag=0;
 
@@ -811,16 +828,14 @@ function runMC(p,nSim,ov){
     var bE=p.bal401k||0,bR=p.balRoth||0,bT=p.balTrad||0,b4=p.bal457||0,bH=p.balHSA||0,bX=p.balTx||0;
     var sal=p.sal,mBal=p.mb;
     var path=[];
-    var regime='calm';
+    var mp=marketPath(p,yrs+Math.max(0,100-p.ra));
     var logReturns=[];
 
     for(var y=0;y<yrs;y++){
       var age=p.age+y;
 
-      // L1-L3: regime, fat-tail stock return, correlated bond stress
-      regime=nextRegime(regime);
-      var stockRet=stockReturn(p,regime);
-      var bondRet=bondReturn(p,regime,stockRet);
+      var stockRet=mp.s[y];
+      var bondRet=mp.b[y];
 
       var ret=stockRet;
       var jobLoss=false;
@@ -833,7 +848,7 @@ function runMC(p,nSim,ov){
       // Bucket strategy
       var sA=1.0;
       if(bucketOn&&age>=bStart){sA=Math.max(0.4,(p.ra-age)/(p.ra-bStart));}
-      var eR=sA*ret+(1-sA)*bondRet;
+      var eR=sA*ret+(1-sA)*bondRet-p.fee;
       logReturns.push(eR);
 
       // Contributions with limits, mid-year timing
@@ -858,14 +873,14 @@ function runMC(p,nSim,ov){
       if(mBal>0){var mr=p.mortRate/12;for(var m=0;m<12;m++){if(mBal<=0)break;mBal=Math.max(0,mBal-(p.mortPay+p.xm-mBal*mr));}}
 
       var totalI=bE+bR+bT+b4+bH+bX;
-      path.push({age:age+1,inv:totalI,regime:regime});
+      path.push({age:age+1,inv:totalI});
     }
     var hVal=p.hv*Math.pow(1+p.ha,yrs);
     var hEq=hVal-mBal; // CAN be negative (underwater)
     var totalInv=bE+bR+bT+b4+bH+bX;
     var nw=totalInv+hEq;
 
-    endRegime.push(regime);
+    mkts.push(mp);
 
     // L7: Volatility drag
     var geoM=1,arithS=0;
@@ -879,39 +894,39 @@ function runMC(p,nSim,ov){
     results.push({bE:bE,bR:bR,bT:bT,b4:b4,bH:bH,bX:bX,hEq:hEq,mBal:Math.max(0,mBal),nw:nw,totalInv:totalInv,ruined:false,outAge:Infinity});
     paths.push(path);
   }
-  // L5 + L6: Retirement years.
-  // Each simulation carries on from where its saving years ended and draws a new
-  // market return every year of retirement, so a crash early in retirement does
-  // real damage. Savings are held 40% stocks / 60% bonds with crash protection on,
-  // all stocks with it off.
+  // Retirement years.
+  // Each simulation continues along the same market path, so a crash early in
+  // retirement does real damage, and spending and Social Security rise with that
+  // path's inflation. Savings are held 40% stocks / 60% bonds with crash protection
+  // on, all stocks with it off.
   var ssR=calcSS(p.uy+yrs,p.sal,p.sg);
   var sRet=bucketOn?0.4:1.0;
   var retYears=Math.max(0,100-p.ra);
   var ruinYears=Math.max(0,90-p.ra);
   var depletion=[],maxRates=[];
   for(var s=0;s<nSim;s++){
-    var reg=endRegime[s];
+    var mk=mkts[s];
     var bal=results[s].totalInv;
     var outAge=Infinity;
-    var G=1,S=0,maxW=Infinity;
+    var G=1,S=0,maxW=Infinity,ci=1;
     for(var ry=0;ry<retYears;ry++){
-      reg=nextRegime(reg);
-      var sr=stockReturn(p,reg);
-      var r=sRet*sr+(1-sRet)*bondReturn(p,reg,sr);
+      var t=yrs+ry;
+      var r=sRet*mk.s[t]+(1-sRet)*mk.b[t]-p.fee;
       if(outAge===Infinity){
-        var spend=p.moExp*12*Math.pow(1+p.inf,ry);
-        var inc=ssR.pia*12*Math.pow(1.025,ry)+p.pn*12;
+        var spend=p.moExp*12*ci;
+        var inc=(p.ra+ry>=67?ssR.pia*12*ci:0)+p.pn*12; // Social Security from 67, the age its estimate is for
         var need=Math.max(0,spend-inc);
         bal=bal*(1+r)-need;
         if(bal<0||(bal<=0&&need>0))outAge=p.ra+ry;
       }
-      // L6: the largest inflation-adjusted withdrawal, as a share of the starting
+      // The largest inflation-adjusted withdrawal, as a share of the starting
       // balance, that this path sustains until 90
       if(ry<ruinYears){
-        S=S*(1+r)+Math.pow(1+p.inf,ry);
+        S=S*(1+r)+ci;
         G=G*(1+r);
         maxW=Math.min(maxW,G/S);
       }
+      ci*=1+mk.i[t];
     }
     results[s].outAge=outAge;
     results[s].ruined=outAge<90;
@@ -931,8 +946,8 @@ function runMC(p,nSim,ov){
   return{
     p10:pc(10),p25:pc(25),p50:pc(50),p75:pc(75),p90:pc(90),
     worst:results[0],best:results[nSim-1],all:results,paths:paths,
-    ruinProb:ruinCount/nSim,ruinProbBS:Math.min(1,(ruinCount/nSim)*1.25),
-    safeRate:safeRate,deplete:depletion,volDrag:totalVolDrag/nSim,bsHaircut:0.85
+    ruinProb:ruinCount/nSim,
+    safeRate:safeRate,deplete:depletion,volDrag:totalVolDrag/nSim
   };
 }
 
@@ -955,17 +970,16 @@ function renderDash(p,mc){
     '<div class="sb"><div class="l">Median</div><div class="v" style="color:var(--cy)">'+fmt(m.nw)+'</div><div class="s">Real: '+fmt(realNW)+'</div></div>'+
     '<div class="sb"><div class="l">Best 10%</div><div class="v" style="color:var(--gn)">'+fmt(mc.p90.nw)+'</div><div class="s">Real: '+fmt(mc.p90.nw/inflFactor)+'</div></div>';
 
-  // 7-Layer headline metrics
+  // Headline metrics
   var ruinColor=mc.ruinProb<0.05?'var(--gn)':mc.ruinProb<0.15?'var(--or)':'var(--rd)';
   var survPct=Math.round((1-mc.ruinProb)*100);
-  var survPctBS=Math.round((1-mc.ruinProbBS)*100);
   var safeWd=mc.p50.totalInv*mc.safeRate/12;
   var hasExp=p.moExp>0;
   var uwAlert=m.hEq<0?'<div class="alert d" style="margin-top:12px"><strong>Underwater mortgage warning:</strong> Your home is worth less than what you owe. Home equity is '+fmt(m.hEq)+'. Your true net worth is reduced by this amount.</div>':'';
 
   $('layerStats').innerHTML=
     '<div class="g2" style="margin-bottom:12px">'+
-    '<div class="sb"><div class="l">Will your money last to 90?</div>'+(hasExp?'<div class="v" style="color:'+ruinColor+'">'+survPct+'% confidence</div><div class="s">Black swan adjusted: '+survPctBS+'%</div>':'<div class="v" style="color:var(--t3)">&mdash;</div><div class="s">Add monthly expenses on My Plan</div>')+'</div>'+
+    '<div class="sb"><div class="l">Will your money last to 90?</div>'+(hasExp?'<div class="v" style="color:'+ruinColor+'">'+survPct+'% confidence</div><div class="s">Starts from '+MKT.asOf+' market conditions</div>':'<div class="v" style="color:var(--t3)">&mdash;</div><div class="s">Add monthly expenses on My Plan</div>')+'</div>'+
     '<div class="sb"><div class="l">Your safe withdrawal rate</div><div class="v" style="color:var(--cy)">'+pct(mc.safeRate)+'</div><div class="s">'+fmt(safeWd)+'/mo from investments</div></div></div>'+
     '<div class="g2">'+
     '<div class="sb"><div class="l">Volatility drag</div><div class="v" style="color:var(--or)">'+pct(mc.volDrag)+'/yr</div><div class="s">Hidden cost of market swings</div></div>'+
@@ -973,7 +987,7 @@ function renderDash(p,mc){
     (!hasExp?'<div class="alert i" style="margin-top:12px"><strong>Add your retirement expenses.</strong> Set Monthly Living Expenses on My Plan to see whether your savings last to 90.</div>':
     mc.ruinProb>=0.15?'<div class="alert d" style="margin-top:12px"><strong>High risk of outliving your savings.</strong> In '+Math.round(mc.ruinProb*100)+'% of scenarios, your money runs out before age 90. Consider: increasing contributions, reducing retirement expenses, or working longer.</div>':
     mc.ruinProb>=0.05?'<div class="alert w" style="margin-top:12px"><strong>Moderate risk.</strong> In '+Math.round(mc.ruinProb*100)+'% of scenarios your money runs out before 90. You\'re close but a buffer would help.</div>':
-    '<div class="alert o" style="margin-top:12px"><strong>On track.</strong> '+survPct+'% confidence your savings last to 90. Black swan adjusted: '+survPctBS+'%.</div>')+uwAlert;
+    '<div class="alert o" style="margin-top:12px"><strong>On track.</strong> '+survPct+'% confidence your savings last to 90.</div>')+uwAlert;
 
   // Income table
   var rows='';
@@ -1682,7 +1696,7 @@ function exportPDF(){
 
   w.document.write('<div class="footer">Generated by FinnG Retire — Projection Calculator<br>');
   w.document.write('This report is for educational and planning purposes only. It is not financial advice.<br>');
-  w.document.write('Projections use Monte Carlo simulation with 500 scenarios and fat-tail distributions.<br>');
+  w.document.write('Projections use 500 simulations that replay U.S. market history since 1872, starting from December 2026 market conditions.<br>');
   w.document.write('Privacy: no data was transmitted to generate this report. All calculations ran locally in your browser.<br>');
   w.document.write('Copyright &copy; 2026 FinnG. All Rights Reserved.</div>');
 
@@ -1709,9 +1723,9 @@ function runSpouse(){
   var spBals=[];
   for(var sim=0;sim<200;sim++){
     var bE=0,bR=0,sal=sp.sal;
+    var spMp=marketPath(p,spYrs);
     for(var y=0;y<spYrs;y++){
-      var t5=randT(5);
-      var ret=p.rStock+0.12*t5;
+      var ret=spMp.s[y];
       bE=(bE+sal*(sp.ec+sp.em))*(1+ret);
       bR=(bR+sp.ri*12)*(1+ret);
       sal*=(1+sp.sg);
@@ -1838,7 +1852,7 @@ document.addEventListener('DOMContentLoaded',function(){
     mp:function(v){return '$'+Number(v).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,',')},
     esc:function(v){return '$'+Number(v).toFixed(2)},
     ha:function(v){return Number(v).toFixed(2)+'%'},xm:function(v){return '$'+Number(v).toFixed(2)+'/mo'},
-    rstock:function(v){return Number(v).toFixed(2)+'%'},rbond:function(v){return Number(v).toFixed(2)+'%'},rcash:function(v){return Number(v).toFixed(2)+'%'},
+    rstock:function(v){return Number(v).toFixed(2)+'%'},rbond:function(v){return Number(v).toFixed(2)+'%'},rcash:function(v){return Number(v).toFixed(2)+'%'},fee:function(v){return Number(v).toFixed(2)+'%'},
     la:function(v){return 'Age '+v},col:function(v){return '$'+Number(v).toFixed(2)},fx:function(v){return v+'%'},
     ca:function(v){return 'Age '+v},cm:function(v){return v+'%'},jl:function(v){return v+'%'},ba:function(v){return 'Age '+v},
     'sp-age':function(v){return v+' yrs'},'sp-ra':function(v){return v+' yrs'},

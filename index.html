@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
 <meta name="theme-color" content="#0b0718">
-<meta name="description" content="Comprehensive retirement projection calculator for US citizens and international workers. Monte Carlo simulation, tax modeling, inflation adjustment. Privacy-first.">
+<meta name="description" content="A retirement risk model for US citizens and international workers in the US. Tests your savings against 500 possible futures built from 150 years of U.S. market history. Free and private.">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -13,7 +13,7 @@
 <meta name="msapplication-TileColor" content="#0b0718">
 <meta name="msapplication-tap-highlight" content="no">
 <meta property="og:title" content="FinnG Retire - Projection Calculator">
-<meta property="og:description" content="Comprehensive retirement planning with Monte Carlo simulation. Privacy-first.">
+<meta property="og:description" content="Banks run stress tests to see if they could survive a market crash. FinnG Retire tests whether your savings could. Free and private.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://finng-retire.pages.dev/">
 <meta property="og:image" content="https://finng-retire.pages.dev/icon-512.png">
@@ -53,7 +53,10 @@ transition:background .25s ease,box-shadow .25s ease}
 .hdr-in{display:flex;align-items:center;padding:0 max(24px,env(safe-area-inset-left,0px))}
 .hdr h1{margin:0;line-height:0}
 .hdr img{height:40px;width:auto;max-width:100%;display:block}
-.hdr-sub{font-size:13.5px;color:var(--t2);line-height:1.6;margin:0 auto 24px;max-width:76ch;text-align:center}
+/* wide screens: the words sit in the bar. phones: a short title in the bar, the rest under it */
+.hdr-txt{margin-left:auto;padding-left:28px;text-align:right;font-size:13px;line-height:1.45;color:var(--t2)}
+.hdr-txt strong{display:block;font-size:15.5px;font-weight:600;line-height:1.35;color:var(--t1)}
+.hdr-sub{display:none;font-size:13px;color:var(--t2);line-height:1.55;margin:0 auto 18px;text-align:center}
 .hdr-tag{font-size:12.5px;font-weight:600;color:var(--cy);margin-bottom:6px}
 /* tabs */
 .tabs{display:flex;gap:4px;background:var(--card);border:1px solid var(--bdr);border-radius:12px;padding:5px;margin-bottom:20px;overflow-x:auto}
@@ -174,16 +177,20 @@ background:var(--grad-pro);color:var(--ink-pro);padding:1px 5px;border-radius:3p
 .subtab.proplus-tab.unlocked{opacity:1}
 .subpanel{display:none}
 .subpanel.active{display:block}
+@media(max-width:980px){.hdr-txt>span{display:none}.hdr-sub{display:block}}
+@media(min-width:721px){.hdr-sub span{display:none}}
 @media(max-width:720px){
 .app{padding-bottom:44px}
 .hdr{top:calc(env(safe-area-inset-top,0px) + 10px);margin-top:calc(env(safe-area-inset-top,0px) + 12px);padding:10px 0;border-radius:13px}
 .hdr::after{left:16px;right:16px}
 .hdr img{height:30px}
+.hdr.scrolled{background:rgba(38,28,62,.9)}
+.hdr-txt{padding-left:14px}.hdr-txt strong{font-size:13.5px}.hdr-txt strong span{display:none}
 .card{padding:22px 18px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media print{
-.tabs,.tab,.btn,.btn-sm,.btn-pro,.hdr-sub,.footer,.tgl-r,.tgl,.alert{display:none!important}
+.tabs,.tab,.btn,.btn-sm,.btn-pro,.hdr-sub,.hdr-txt,.footer,.tgl-r,.tgl,.alert{display:none!important}
 .app{padding:0;max-width:none}
 body::before{display:none}
 .card{break-inside:avoid;border:1px solid #ccc;margin-bottom:10px;background:#fff}
@@ -206,9 +213,10 @@ table{color:#000}
 <header class="hdr">
   <div class="hdr-in">
     <h1><img src="logo.png" alt="FinnG Retire — Projection Calculator"></h1>
+    <div class="hdr-txt"><strong>A retirement risk model<span> for US citizens and international workers in the US</span></strong><span>Banks run stress tests to see if they could survive a market crash. FinnG Retire tests whether your savings could.</span></div>
   </div>
 </header>
-<div class="hdr-sub">For US citizens and international workers &middot; Monte Carlo &middot; Tax Modeling &middot; Inflation &middot; Healthcare &middot; 150 Years of Market History</div>
+<div class="hdr-sub">Banks run stress tests to see if they could survive a market crash. FinnG Retire tests whether your savings could.<span> For US citizens and international workers in the US.</span></div>
 <main>
 <div class="tabs" id="tabBar"></div>
 
@@ -562,6 +570,7 @@ table{color:#000}
 <!-- TAB: ABOUT -->
 <div id="tab-abt" class="hidden">
   <div class="card"><h2 class="ct cyan"><span class="d"></span>Why This Tool Exists</h2>
+    <p style="font-size:13px;color:var(--t2);line-height:1.8;margin-bottom:12px"><strong style="color:var(--cy)">FinnG Retire is a retirement risk model.</strong> Banks use similar methods to test whether they could survive a market crash. This one tests whether your savings could. It runs your plan through 500 possible futures built from 150 years of U.S. market history, then shows how often your money lasts to 90.</p>
     <p style="font-size:13px;color:var(--t2);line-height:1.8;margin-bottom:12px">Most retirement calculators assume a straightforward financial life: one country, one career, one tax system. But millions of Americans, including international workers, immigrants, green card holders, veterans, gig workers, and anyone with a non-traditional career path, don't fit that mold.</p>
     <p style="font-size:13px;color:var(--t2);line-height:1.8;margin-bottom:12px">FinnG Retire was built to serve everyone, with specific features for international workers who face unique challenges like Social Security quarter requirements, totalization agreements, and the "what if I leave" scenario that most calculators leave out.</p>
   </div>
@@ -634,7 +643,7 @@ table{color:#000}
 </div>
 
 </main>
-<footer class="footer">FinnG Retire - Comprehensive Retirement Planning for Everyone, Including International Workers<br>Privacy-first: all calculations run locally in your browser · Not financial advice · Consult a professional<br><span class="updated">Last updated <span id="lastUpdated"></span> · 2027 tax figures</span></footer>
+<footer class="footer">FinnG Retire - Comprehensive Retirement Planning for Everyone, Including International Workers in the US<br>Privacy-first: all calculations run locally in your browser · Not financial advice · Consult a professional<br><span class="updated">Last updated <span id="lastUpdated"></span> · 2027 tax figures</span></footer>
 </div>
 
 <script>

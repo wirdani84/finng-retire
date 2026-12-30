@@ -533,13 +533,13 @@ table{color:#000}
 
     <div class="subpanel" id="sub-ssolve">
     <div class="card"><div class="ct red"><span class="d"></span>SS Solvency Risk</div>
-      <p class="note" style="margin-bottom:14px">The Social Security trust fund is projected to be depleted around 2033-2035. If Congress does not act, benefits may be automatically cut by 20-25%. This tool shows what that means for your retirement income.</p>
-      <div class="sl"><div class="sl-h"><span class="sl-l">Assumed benefit cut (%)</span><span class="sl-v" id="v-ss-cut">23%</span></div><input type="range" id="s-ss-cut" min="0" max="40" step="1" value="23"></div>
+      <p class="note" style="margin-bottom:14px">The Social Security retirement trust fund is projected to run out in late 2032. If Congress does not act, benefits would then be cut automatically by about 22%. This tool shows what that means for your retirement income.</p>
+      <div class="sl"><div class="sl-h"><span class="sl-l">Assumed benefit cut (%)</span><span class="sl-v" id="v-ss-cut">22%</span></div><input type="range" id="s-ss-cut" min="0" max="40" step="1" value="22"></div>
       <div class="sl"><div class="sl-h"><span class="sl-l">Cut starts at age</span><span class="sl-v" id="v-ss-cutage">67</span></div><input type="range" id="s-ss-cutage" min="62" max="75" value="67"></div>
     </div>
     <button class="btn" id="btnSolve">ANALYZE SS CUT IMPACT →</button>
     <div class="card" style="margin-top:14px"><div class="ct cyan"><span class="d"></span>Solvency Impact Analysis</div><div id="ssolveResults"></div></div>
-    <div class="alert w" style="margin-top:10px"><strong>Disclaimer:</strong> Nobody knows what Congress will do. Benefits could be cut, payroll taxes could increase, the retirement age could be raised, or a combination. The 20-25% cut assumption comes from the Social Security Trustees' Annual Report projection. This analysis is speculative and for planning purposes only.</div>
+    <div class="alert w" style="margin-top:10px"><strong>Disclaimer:</strong> Nobody knows what Congress will do. Benefits could be cut, payroll taxes could increase, the retirement age could be raised, or a combination. The 22% cut assumption comes from the Social Security Trustees' 2026 Annual Report. This analysis is speculative and for planning purposes only.</div>
     </div>
 
   </div>
@@ -754,7 +754,7 @@ function phase(v,from,to){return v<=from?1:v>=to?0:(to-v)/(to-from);}
 var STX={
 AL:{n:'Alabama',b:[[0,2],[500,4],[3000,5]],m:2,d:[3000,8500],e:[1500,3000],ft:INF,pen:1,x:[[65,6000]],fix:1,ok:1,t:'Pensions are exempt. From 65, each person can leave out $6,000 of 401(k) and IRA income.'},
 AZ:{n:'Arizona',b:[[0,2.5]],d:[8350,16700],t:'Taxes 401(k), IRA and pension income.'},
-AR:{n:'Arkansas',b:[[0,2],[4600,3.7]],d:[2470,4940],c:[29,58],x:[[60,6000]],fix:1,t:'Each person can leave out $6,000 of retirement income from 59½.'},
+AR:{n:'Arkansas',b:[[0,2],[4600,3.7]],d:[2470,4940],c:[29,58],x:[[60,6000]],fix:1,ok:1,t:'Each person can leave out $6,000 of retirement income from 59½.'},
 CA:{n:'California',b:[[0,1],[11079,2],[26264,4],[41452,6],[57542,8],[72724,9.3],[371479,10.3],[445771,11.3],[742953,12.3],[1000000,13.3]],m:[[0,1],[22158,2],[52528,4],[82904,6],[115084,8],[145448,9.3],[742958,10.3],[891542,11.3],[1000000,12.3],[1485906,13.3]],d:[5540,11080],c:[153,306],t:'Taxes 401(k), IRA and pension income.'},
 CO:{n:'Colorado',b:[[0,3.7],[25000,4.2],[100000,4.4],[500000,7.4],[750000,7.9],[1000000,8.4]],d:'F',fix:1,ok:1,t:'Each person can leave out $24,000 of retirement income from 65 ($20,000 at 55 to 64). From 65, Social Security is not taxed.',
   s:function(c){return c.tss;},f:function(c){var z=0;c.ppl.forEach(function(o){var own=c.ss>0?c.tss*o.ss/c.ss:0,inc=o.f*c.pre+o.pn+own;z+=o.age>=65?Math.max(own,Math.min(24000/c.D,inc)):o.age>=55?Math.min(20000/c.D,inc):0;});return z;}},
@@ -762,24 +762,24 @@ CT:{n:'Connecticut',b:[[0,2],[10000,4.5],[50000,5.5],[100000,6],[200000,6.5],[25
   e:function(c){return c.j?Math.max(0,24000-Math.max(0,c.inc-48000)):Math.max(0,15000-Math.max(0,c.inc-30000));},
   s:function(c){return c.agi<(c.j?100000:75000)/c.D?0:Math.min(c.tss,0.25*c.ss);},
   f:function(c){var a=c.agi*c.D,T=c.j?[[100000,1],[105000,.85],[110000,.7],[115000,.55],[120000,.4],[125000,.25],[130000,.1],[140000,.05],[150000,.025]]:[[75000,1],[77500,.85],[80000,.7],[82500,.55],[85000,.4],[87500,.25],[90000,.1],[95000,.05],[100000,.025]];for(var i=0;i<T.length;i++)if(a<T[i][0])return c.ret*T[i][1];return 0;}},
-DE:{n:'Delaware',b:[[2000,2.2],[5000,3.9],[10000,4.8],[20000,5.2],[25000,5.55],[60000,6.6]],d:[3250,6500],c:[110,220],x:[[60,12500]],fix:1,t:'Each person can leave out $12,500 of retirement income from 60.'},
+DE:{n:'Delaware',b:[[2000,2.2],[5000,3.9],[10000,4.8],[20000,5.2],[25000,5.55],[60000,6.6]],d:[3250,6500],c:[110,220],x:[[60,12500]],fix:1,ok:1,t:'Each person can leave out $12,500 of retirement income from 60.'},
 DC:{n:'District of Columbia',b:[[0,4],[10000,6],[40000,6.5],[60000,8.5],[250000,9.25],[500000,9.75],[1000000,10.75]],d:'F',t:'Taxes 401(k), IRA and pension income.'},
-GA:{n:'Georgia',b:[[0,4.99]],d:[12000,24000],x:[[65,65000],[62,35000]],fix:1,ok:1,t:'Each person can leave out $65,000 of retirement income from 65 ($35,000 at 62 to 64).'},
-HI:{n:'Hawaii',b:[[0,1.4],[9600,2.5],[14400,5],[19200,6.4],[24000,6.8],[36000,7.2],[48000,7.6],[125000,7.9],[175000,8.25],[225000,9],[275000,10],[325000,11],[500000,13]],m:2,d:[4400,8800],e:[1144,2288],pen:1,t:'Employer-paid pensions are exempt. 401(k) and IRA withdrawals are taxed.'},
+GA:{n:'Georgia',b:[[0,4.99]],d:[15000,30000],x:[[65,70000],[62,35000]],fix:1,ok:1,t:'Each person can leave out $70,000 of retirement income from 65 ($35,000 at 62 to 64).'},
+HI:{n:'Hawaii',b:[[0,1.4],[14400,2.5],[19200,5],[24000,6.4],[36000,6.8],[48000,7.2],[125000,7.6],[175000,8.25],[225000,9],[275000,10],[325000,11],[500000,13]],m:2,d:[8000,16000],e:[1144,2288],pen:1,t:'Employer-paid pensions are exempt. 401(k) and IRA withdrawals are taxed.'},
 ID:{n:'Idaho',b:[[4811,5.3]],m:2,d:'F',t:'Taxes 401(k), IRA and pension income.'},
 IL:{n:'Illinois',b:[[0,4.95]],e:[2925,5850],x:[[0,INF]],ok:1,t:'Retirement income is exempt.'},
-IN:{n:'Indiana',b:[[0,2.9]],e:[1000,2000],t:'Taxes 401(k), IRA and pension income. Counties add their own tax, so enter your county rate below.'},
+IN:{n:'Indiana',b:[[0,2.9]],e:[1000,2000],ok:1,t:'Taxes 401(k), IRA and pension income. Counties add their own tax, so enter your county rate below.'},
 IA:{n:'Iowa',b:[[0,3.8]],d:'F',c:[40,80],x:[[55,INF]],ok:1,t:'Retirement income is exempt from 55.'},
 KS:{n:'Kansas',b:[[0,5.2],[23000,5.58]],m:2,d:[3605,8240],e:[9160,18320],t:'Taxes 401(k), IRA and pension income.'},
 KY:{n:'Kentucky',b:[[0,3.5]],d:[3360,3360],x:[[0,31110]],fix:1,ok:1,t:'Each person can leave out $31,110 of retirement income at any age.'},
-LA:{n:'Louisiana',b:[[0,3]],d:[12875,25750],x:[[65,12000]],t:'Each person can leave out $12,000 of retirement income from 65.'},
+LA:{n:'Louisiana',b:[[0,3]],d:[12875,25750],x:[[65,12000]],ok:1,t:'Each person can leave out $12,000 of retirement income from 65.'},
 ME:{n:'Maine',b:[[0,5.8],[27399,6.75],[64849,7.15]],m:[[0,5.8],[54849,6.75],[129749,7.15]],d:[8350,16700],e:[5300,10600],x:[[0,48216]],lessSS:1,ok:1,t:'Each person can leave out $48,216 of retirement income, less the Social Security they receive.'},
 MD:{n:'Maryland',b:[[0,2],[1000,3],[2000,4],[3000,4.75],[100000,5],[125000,5.25],[150000,5.5],[250000,5.75],[500000,6.25],[1000000,6.5]],m:[[0,2],[1000,3],[2000,4],[3000,4.75],[150000,5],[175000,5.25],[225000,5.5],[300000,5.75],[600000,6.25],[1200000,6.5]],d:[3350,6700],e:[3200,6400],x:[[65,40600]],noIra:1,lessSS:1,ok:1,t:'From 65, each person can leave out $40,600 of 401(k) and pension income, less the Social Security they receive. IRA money is taxed. Counties add their own tax, so enter your county rate below.'},
 MA:{n:'Massachusetts',b:[[0,5],[1083150,9]],e:[4400,8800],t:'Taxes 401(k), IRA and most pension income.'},
 MI:{n:'Michigan',b:[[0,4.25]],e:[5900,11800],xj:[67610,135220],ok:1,t:'Retirement income is exempt up to $67,610 (joint $135,220).'},
-MN:{n:'Minnesota',b:[[0,5.35],[33310,6.8],[109430,7.85],[203150,9.85]],m:[[0,5.35],[48700,6.8],[193480,7.85],[337930,9.85]],d:[15300,30600],t:'Taxes 401(k), IRA and pension income, and Social Security once income passes about $86,000 (joint $110,000).',
-  s:function(c){return c.tss*Math.max(0,1-0.1*Math.ceil(Math.max(0,c.agi-(c.j?110000:86000))/4000));}},
-MS:{n:'Mississippi',b:[[10000,3.75]],d:[2300,4600],e:[6000,12000],x:[[60,INF]],t:'Retirement income is exempt from 59½.'},
+MN:{n:'Minnesota',b:[[0,5.35],[33310,6.8],[109430,7.85],[203150,9.85]],m:[[0,5.35],[48700,6.8],[193480,7.85],[337930,9.85]],d:[15300,30600],t:'Taxes 401(k), IRA and pension income, and Social Security once income passes $86,410 (joint $110,780).',ok:1,
+  s:function(c){return c.tss*Math.min(1,0.1*Math.ceil(Math.max(0,c.agi-(c.j?110780:86410))/4000));}},
+MS:{n:'Mississippi',b:[[10000,3.75]],d:[2300,4600],e:[6000,12000],x:[[60,INF]],ok:1,t:'Retirement income is exempt from 59½.'},
 MO:{n:'Missouri',b:[[1348,2],[2696,2.5],[4044,3],[5392,3.5],[6740,4],[8088,4.5],[9436,4.7]],d:'F',fix:1,t:'Each person can leave out $6,000 of retirement income while other income is low.',
   f:function(c){var z=0;c.ppl.forEach(function(o){z+=Math.min(o.f*c.pre+o.pn,6000/c.D);});return Math.max(0,z-Math.max(0,c.ret-(c.j?32000:25000)/c.D));}},
 MT:{n:'Montana',b:[[0,4.7],[65000,5.4]],m:2,d:'F',s:function(c){return c.tss;},t:'Taxes 401(k), IRA and pension income, and the federally taxed part of Social Security.'},
@@ -792,17 +792,18 @@ NY:{n:'New York',b:[[0,3.8],[8500,4.3],[11700,5.05],[13900,5.3],[80650,5.8],[215
 NC:{n:'North Carolina',b:[[0,3.49]],d:[12750,25500],t:'Taxes 401(k), IRA and most pension income.'},
 ND:{n:'North Dakota',b:[[48475,1.95],[244825,2.5]],m:[[80975,1.95],[298075,2.5]],d:'F',t:'Taxes 401(k), IRA and pension income above a large zero-rate band.'},
 OH:{n:'Ohio',b:[[26050,2.75]],e:[2400,4800],c:function(c){return c.agi<100000&&c.ret>8000?200:0;},t:'Taxes 401(k), IRA and pension income above $26,050, with a small credit.'},
-OK:{n:'Oklahoma',b:[[3750,2.5],[4900,3.5],[7200,4.5]],m:2,d:[6350,12700],e:[1000,2000],x:[[0,10000]],fix:1,t:'Each person can leave out $10,000 of retirement income.'},
+OK:{n:'Oklahoma',b:[[3750,2.5],[4900,3.5],[7200,4.5]],m:2,d:[6350,12700],e:[1000,2000],x:[[0,10000]],fix:1,ok:1,t:'Each person can leave out $10,000 of retirement income.'},
 OR:{n:'Oregon',b:[[0,4.75],[4550,6.75],[11400,8.75],[125000,9.9]],m:2,d:[2910,5820],c:[256,512],ft:8500,t:'Taxes 401(k), IRA and pension income.'},
 PA:{n:'Pennsylvania',b:[[0,3.07]],x:[[60,INF]],ok:1,t:'Retirement income is exempt from 59½.'},
-RI:{n:'Rhode Island',b:[[0,3.75],[82050,4.75],[186450,5.99]],d:[11200,22400],e:[5250,10500],ok:1,t:'From 67, each person can leave out up to $50,000 of 401(k) and pension income, and Social Security is not taxed, while income is below about $107,000 (joint $133,750). IRA money is taxed.',
-  s:function(c){return c.agi<=(c.j?133750:107000)&&c.ppl.every(function(o){return o.age>=67||!o.ss;})?0:c.tss;},f:function(c){if(c.agi>(c.j?133750:107000))return 0;var z=0;c.ppl.forEach(function(o){if(o.age>=67)z+=Math.min(50000,o.f*c.pre*(1-o.ira)+o.pn);});return z;}},
-SC:{n:'South Carolina',b:[[0,1.99],[30000,5.21]],d:[8350,16700],x:[[65,10000],[0,3000]],fix:1,ok:1,t:'Each person can leave out $10,000 of retirement income from 65 ($3,000 before that).'},
-UT:{n:'Utah',b:[[0,4.45]],s:function(c){return c.tss;},c:function(c,base){return Math.max(0,c.j?1932-0.013*Math.max(0,base-36200):966-0.013*Math.max(0,base-18100))+Math.max(0,0.0445*c.tss-0.025*Math.max(0,c.agi-(c.j?90000:54000)));},t:'Taxes 401(k), IRA and pension income. A credit offsets the tax on Social Security at lower incomes.'},
+RI:{n:'Rhode Island',b:[[0,3.75],[82050,4.75],[186450,5.99]],d:[11200,22400],e:[5250,10500],ok:1,t:'From 67, each person can leave out up to $50,000 of 401(k) and pension income, and Social Security is not taxed, while income is below $110,500 (joint $138,100). IRA money is taxed.',
+  s:function(c){return c.agi<=(c.j?138100:110500)&&c.ppl.every(function(o){return o.age>=67||!o.ss;})?0:c.tss;},f:function(c){if(c.agi>(c.j?138100:110500))return 0;var z=0;c.ppl.forEach(function(o){if(o.age>=67)z+=Math.min(50000,o.f*c.pre*(1-o.ira)+o.pn);});return z;}},
+SC:{n:'South Carolina',b:[[0,1.99],[30000,5.21]],d:[8350,16700],x:[[65,15000],[0,3000]],fix:1,ok:1,t:'Each person can leave out $15,000 of income from 65 ($3,000 of retirement income before that). Its standard deduction shrinks at higher incomes, which is not modeled.'},
+UT:{n:'Utah',b:[[0,4.45]],s:function(c){return c.tss;},c:function(c,base){return Math.max(0,c.j?1932-0.013*Math.max(0,base-36426):966-0.013*Math.max(0,base-18213))+Math.max(0,0.0445*c.tss-0.025*Math.max(0,c.agi-(c.j?90000:54000)));},t:'Taxes 401(k), IRA and pension income. A credit offsets the tax on Social Security at lower incomes.',ok:1},
 VT:{n:'Vermont',b:[[0,3.35],[49400,6.6],[119700,7.6],[249700,8.75]],m:[[0,3.35],[82500,6.6],[199450,7.6],[304000,8.75]],d:[7650,15300],e:[5300,10600],s:function(c){return c.tss*(1-(c.j?phase(c.agi*c.D,70000,80000):phase(c.agi*c.D,55000,65000)));},fix:1,t:'Taxes 401(k), IRA and pension income, and Social Security above $55,000 of income (joint $70,000).'},
 VA:{n:'Virginia',b:[[0,2],[3000,3],[5000,5],[17000,5.75]],d:[8750,17500],e:[930,1860],fix:1,ok:1,t:'From 65, each person can leave out $12,000, less every dollar of income above $50,000 (joint $75,000).',
   f:function(c){var n=c.ppl.filter(function(o){return o.age>=65;}).length;return Math.max(0,n*12000/c.D-Math.max(0,c.ret-(c.j?75000:50000)/c.D));}},
-WV:{n:'West Virginia',b:[[0,2.109],[10000,2.812],[25000,3.1635],[40000,4.218],[60000,4.579]],e:[2000,4000],x:[[65,8000]],fix:1,t:'Each person can leave out $8,000 of income from 65.'},
+WV:{n:'West Virginia',b:[[0,2.109],[10000,2.812],[25000,3.1635],[40000,4.218],[60000,4.579]],e:[2000,4000],fix:1,ok:1,t:'From 65, each person can leave out $8,000 of income, less any Social Security that is federally taxed. Social Security itself is exempt.',
+  f:function(c){var z=0;c.ppl.forEach(function(o){if(o.age>=65)z+=Math.min(o.f*c.pre+o.pn,Math.max(0,8000/c.D-(c.ss>0?c.tss*o.ss/c.ss:0)));});return z;}},
 WI:{n:'Wisconsin',b:[[0,3.5],[15110,4.4],[51950,5.3],[332720,7.65]],m:[[0,3.5],[20150,4.4],[69260,5.3],[443630,7.65]],e:[700,1400],x:[[67,24000]],fix:1,ok:1,t:'Each person can leave out $24,000 of 401(k), IRA and pension income from 67.',
   d:function(c){return c.j?Math.max(0,25840-0.19778*Math.max(0,c.inc-29040)):Math.max(0,13960-0.12*Math.max(0,c.inc-20120));}}
 };
@@ -1219,7 +1220,7 @@ function renderDash(p,mc){
     '<tr><td>Social Security and pension</td><td class="n" style="color:var(--gn)">'+fmt(ssMo*12+p.pn*12)+'</td></tr>'+
     '<tr style="border-top:2px solid var(--bdr)"><td><strong>After-tax annual income</strong></td><td class="n" style="color:var(--cy)"><strong>'+fmt(afterTax)+'</strong></td></tr>'+
     '<tr><td><em>After-tax monthly</em></td><td class="n" style="color:var(--cy)"><em>'+fmt(afterTax/12)+'</em></td></tr></table>'+
-    (STX[p.st2Code]&&p.st2Code!==p.stCode?'<div class="alert w" style="margin-top:10px"><strong>Dual-state taxation detected.</strong> Living in one state and working in another may result in taxes to both. Some states have reciprocal agreements (e.g., Indiana and Illinois have one for certain situations). This applies to wages: once you retire and live elsewhere, federal law bars your former work state from taxing your retirement plan withdrawals. Consult a tax professional for your specific case.</div>':'')+
+    (STX[p.st2Code]&&p.st2Code!==p.stCode?'<div class="alert w" style="margin-top:10px"><strong>Dual-state taxation detected.</strong> Living in one state and working in another may result in taxes to both. Some states have reciprocal agreements (Indiana has them with Kentucky, Michigan, Ohio, Pennsylvania and Wisconsin, but not Illinois). This applies to wages: once you retire and live elsewhere, federal law bars your former work state from taxing your retirement plan withdrawals. Consult a tax professional for your specific case.</div>':'')+
     '<div class="alert i" style="margin-top:10px"><strong>This is why Roth matters.</strong> Roth withdrawals are not taxed, reducing your total tax bill. Every dollar in Roth is worth more than a dollar in traditional accounts.</div>';
 
   // Healthcare
@@ -1231,7 +1232,7 @@ function renderDash(p,mc){
     '<tr><td>Other medical (copays, deductibles, services Medicare does not cover)</td><td class="n">'+fmt(annualHC*0.48)+'</td><td class="n">'+fmt(annualHC*0.48*20)+'</td></tr>'+
     '<tr><td>Prescription drugs</td><td class="n">'+fmt(annualHC*0.07)+'</td><td class="n">'+fmt(annualHC*0.07*20)+'</td></tr>'+
     '<tr style="border-top:2px solid var(--bdr)"><td><strong>Total healthcare</strong></td><td class="n" style="color:var(--rd)"><strong>'+fmt(annualHC)+'</strong></td><td class="n" style="color:var(--rd)"><strong>'+fmt(lifetimeHC)+'</strong></td></tr></table>'+
-    '<div class="alert w" style="margin-top:10px"><strong>Healthcare is the hidden retirement cost.</strong> About '+fmt(annualHC/12)+'/month at retirement. Include it in Monthly Living Expenses on My Plan: the chance of running out counts only what you enter there. Non-citizens must have lived in the US for 5+ years to qualify for Medicare.</div>';
+    '<div class="alert w" style="margin-top:10px"><strong>Healthcare is the hidden retirement cost.</strong> About '+fmt(annualHC/12)+'/month at retirement. Include it in Monthly Living Expenses on My Plan: the chance of running out counts only what you enter there. Among non-citizens, Medicare is now limited mostly to green card holders, who need 40 work credits (their own or a spouse\'s) or 5 years in a row living in the US.</div>';
 
   // Risk analysis on dashboard
   var n=mc.all.length;
@@ -1364,7 +1365,7 @@ function renderSS(p){
 }
 
 function renderLeave(p){
-  var la=gv('la'),col=gv('col'),fx=gv('fx')/100;
+  var la=Math.max(gv('la'),p.age),col=gv('col'),fx=gv('fx')/100; // can't leave at an age already passed
   var ce=$('s-cty'),cv=ce.value,cn=ce.options[ce.selectedIndex].text;
   var yw=p.uy+(la-p.age),q=yw*4,elig=q>=40,hasTot=cv==='t';
   var ss=elig?calcSS(yw,p.sal,p.sg,p.inf,p.uy,p.age):null;
@@ -1381,8 +1382,7 @@ function renderLeave(p){
   var tax30=bEat65*0.30,afterE=bEat65-tax30;
 
   // Currency risk
-  var colWithFx=col*(1+fx*0.5); // worst case: currency depreciates
-  var colBestFx=col*(1-fx*0.3); // best case: currency appreciates
+  var colWithFx=col*(1+fx),colBestFx=col*(1-fx); // one year's move against you, or for you
 
   var ssHtml='';
   if(partial)ssHtml='<div class="alert w"><strong>NOT YET ELIGIBLE on US work alone.</strong> '+q+'/40 quarters. '+cn+' has a totalization agreement, so your work there can count toward the 40 and give you a partial US benefit.</div>';
@@ -1395,7 +1395,7 @@ function renderLeave(p){
 
   $('leaveRes').innerHTML=
     '<div class="g2" style="margin-top:10px"><div class="sb"><div class="l">US Work Years</div><div class="v" style="color:var(--cy)">'+yw+'</div></div><div class="sb"><div class="l">SS Quarters</div><div class="v" style="color:'+(elig?'var(--gn)':'var(--rd)')+'">'+q+'/40</div></div></div>'+ssHtml+
-    '<div class="g2" style="margin-top:10px"><div class="sb"><div class="l">Retire in US (~$2,500/mo)</div><div class="v" style="color:var(--or)">'+fmt(2500)+'/mo</div></div><div class="sb"><div class="l">Home Country (±'+Math.round(fx*100)+'% FX risk)</div><div class="v" style="color:var(--gn)">'+fmt(col)+'/mo</div><div class="s">Range: '+fmt(colBestFx)+' - '+fmt(colWithFx)+'</div></div></div>';
+    '<div class="g2" style="margin-top:10px"><div class="sb"><div class="l">Retire in US ('+(p.moExp>0?'your expenses':'~$2,500/mo')+')</div><div class="v" style="color:var(--or)">'+fmt(p.moExp||2500)+'/mo</div></div><div class="sb"><div class="l">Home Country (±'+Math.round(fx*100)+'% FX risk)</div><div class="v" style="color:var(--gn)">'+fmt(col)+'/mo</div><div class="s">Range: '+fmt(colBestFx)+' - '+fmt(colWithFx)+'</div></div></div>';
 
   $('acctFate').innerHTML=
     '<table class="ctbl"><tr><th>Account</th><th style="text-align:right">At Leave</th><th style="text-align:right">At 65</th><th style="text-align:right">After Tax</th></tr>'+
@@ -1750,9 +1750,9 @@ function runLTC(){
     '<tr><td>As % of your projected net worth</td><td class="n" style="color:'+(pctOfNW>0.3?'var(--rd)':'var(--or)')+'">'+pct(pctOfNW)+'</td></tr></table>'+
     '<div class="g2" style="margin-top:14px">'+
     '<div class="sb"><div class="l">Without LTC Insurance</div><div class="v" style="color:var(--rd)">'+fmt(totalCost)+'</div><div class="s">Out of pocket</div></div>'+
-    '<div class="sb"><div class="l">With LTC Insurance (~$2,500/yr premium)</div><div class="v" style="color:var(--gn)">'+fmt(2500*Math.max(0,p.ra-p.age))+'</div><div class="s">Total premiums paid</div></div></div>'+
+    '<div class="sb"><div class="l">With LTC Insurance (~$2,500/yr premium)</div><div class="v" style="color:var(--gn)">'+fmt(2500*yrsToNeed)+'</div><div class="s">Total premiums paid to age 80</div></div></div>'+
     (pctOfNW>0.3?'<div class="alert d" style="margin-top:14px"><strong>Long-term care could consume '+pct(pctOfNW)+' of your net worth.</strong> Consider long-term care insurance, especially if you have family history of conditions requiring extended care. Start looking at policies before age 60 for better rates.</div>':
-    '<div class="alert w" style="margin-top:14px"><strong>Long-term care would consume '+pct(pctOfNW)+' of your net worth.</strong> This is manageable but worth planning for. 70% of people over 65 will need some form of long-term care.</div>');
+    '<div class="alert w" style="margin-top:14px"><strong>Long-term care would consume '+pct(pctOfNW)+' of your net worth.</strong> This is manageable but worth planning for. About 70% of people turning 65 will need some form of long-term care.</div>');
 }
 
 // ===== SS SOLVENCY RISK =====

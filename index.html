@@ -297,6 +297,7 @@ table{color:#000}
   <div class="subtabs"><button class="subtab active" data-sub="sub-sim">Simulator</button><button class="subtab" data-sub="sub-stress">Stress Test</button></div>
   <div class="subpanel active" id="sub-sim">
   <div class="card"><div class="ct cyan"><span class="d"></span>500 Simulation Results — Full Range</div>
+    <p class="note" id="simStamp" style="margin-bottom:12px"></p>
     <div class="g3" id="mcFull"></div>
     <div class="g3" style="margin-top:10px" id="mcPct"></div>
   </div>
@@ -314,7 +315,8 @@ table{color:#000}
       <div class="sl"><div class="sl-h"><span class="sl-l">Crash at age</span><span class="sl-v" id="v-ca">63</span></div><input type="range" id="s-ca" min="30" max="64" value="63"></div>
       <div class="sl"><div class="sl-h"><span class="sl-l">Magnitude</span><span class="sl-v" id="v-cm">-37%</span></div><input type="range" id="s-cm" min="-60" max="-10" value="-37"></div>
       <div class="sl"><div class="sl-h"><span class="sl-l">Job loss probability during crash</span><span class="sl-v" id="v-jl">30%</span></div><input type="range" id="s-jl" min="0" max="80" value="30"></div>
-      <p class="note">2008: -37% · Dot-com: -45% · COVID: -34% · Job loss models 0 contributions that year.</p>
+      <p class="note">2008: -37% · Dot-com: -49% · COVID: -34% · Job loss models 0 contributions that year.</p>
+      <div id="crashNote" style="margin-top:10px"></div>
     </div>
   </div>
   <div class="card" style="border:1px solid var(--gn)"><div class="ct green"><span class="d"></span>Bucket Strategy — Crash Protection</div>
@@ -633,7 +635,7 @@ var PRO_UNLOCKED=false;
 var PROPLUS_UNLOCKED=false;
 var FORMULA_YEAR='2027';
 // Change this line whenever you deploy an update.
-var LAST_UPDATED='December 30, 2026';
+var LAST_UPDATED='December 29, 2026';
 
 function checkProCode(code){
   var c=code.trim().toUpperCase();
@@ -980,7 +982,7 @@ function runMC(p,nSim,ov){
   var bucketOn=ov.bucket!==undefined?ov.bucket:ST.bucket;
   var cAge=ov.cAge||gv('ca')||63;
   var cMag=ov.cMag||(gv('cm')/100)||(-0.37);
-  var jlProb=(gv('jl')||30)/100;
+  var jlProb=gv('jl')/100;
   var bStart=gv('ba')||58;
   var catchupOn=!!ov.catchup;
   // Retirement starts at the chosen age, or now if that age has already passed
@@ -995,6 +997,7 @@ function runMC(p,nSim,ov){
     var bE=p.bal401k||0,bR=p.balRoth||0,bT=p.balTrad||0,b4=p.bal457||0,bH=p.balHSA||0,bX=p.balTx||0;
     var sal=p.sal,mBal=p.mb,cpi=1; // cpi: prices since today on this path, for contribution limits
     var path=[];
+    var jobDraw=Math.random(); // drawn every time, so runs with and without a crash see the same markets
     var mp=ov.mkts?ov.mkts[sim]:marketPath(p,yrs+Math.max(0,100-raEff));
     var logReturns=[];
 
@@ -1009,7 +1012,7 @@ function runMC(p,nSim,ov){
 
       if(crashOn&&age===cAge){
         ret=cMag;
-        if(Math.random()<jlProb)jobLoss=true;
+        if(jobDraw<jlProb)jobLoss=true;
       }
 
       // Bucket strategy
@@ -1087,7 +1090,7 @@ function runMC(p,nSim,ov){
     var stS=stOf(p,results[s]);
     for(var ry=0;ry<retYears;ry++){
       var t=yrs+ry;
-      var r=sRet*mk.s[t]+(1-sRet)*mk.b[t]-p.fee;
+      var r=sRet*(crashOn&&raEff+ry===cAge?cMag:mk.s[t])+(1-sRet)*mk.b[t]-p.fee;
       if(yrs===0&&ry<ruinYears)results[s].rets.push(r); // already retired: drawdowns come from these years
       var mid=Math.sqrt(1+mk.i[t])*(1+r/2); // spent through the year: mid-year prices, half a year's return
       if(outAge===Infinity){
@@ -1485,7 +1488,7 @@ function renderSim(mc){
   var ch='';
   for(var i=0;i<scen.length;i++){
     var s=scen[i];
-    var r=withSeed(20262,function(){return runMC(p,300,{crash:s.cr,bucket:s.bu,cAge:63,cMag:-0.37});}); // same markets for all three
+    var r=withSeed(20262,function(){return runMC(p,300,{crash:s.cr,bucket:s.bu,cAge:Math.max(p.age,Math.min(63,p.ra-2)),cMag:-0.37});}); // same markets for all three
     var realVal=r.p50.nw/inflFactor;
     ch+='<div class="sc-row"><div><div style="font-size:12px;color:var(--t1)">'+s.l+'</div><div style="font-size:10px;color:var(--t3)">Median · Today\'s $: '+fmt(realVal)+'</div></div><div class="mono" style="font-size:20px;font-weight:700;color:'+s.c+'">'+fmt(r.p50.nw)+'</div></div>';
   }
@@ -1571,8 +1574,9 @@ function renderStress(mc){
 
   // 5. Sequence of returns risk
   // Same markets for all three, so the only difference is the crash
-  var earlyMC=withSeed(20261,function(){return runMC(p,300,{crash:true,bucket:ST.bucket,cAge:Math.min(p.age+5,p.ra-2),cMag:-0.37});});
-  var lateMC=withSeed(20261,function(){return runMC(p,300,{crash:true,bucket:ST.bucket,cAge:p.ra-2,cMag:-0.37});});
+  var lateAge=Math.max(p.age,p.ra-2),earlyAge=Math.min(p.age+5,lateAge);
+  var earlyMC=withSeed(20261,function(){return runMC(p,300,{crash:true,bucket:ST.bucket,cAge:earlyAge,cMag:-0.37});});
+  var lateMC=withSeed(20261,function(){return runMC(p,300,{crash:true,bucket:ST.bucket,cAge:lateAge,cMag:-0.37});});
   var noCrashMC=withSeed(20261,function(){return runMC(p,300,{crash:false,bucket:ST.bucket});});
   var seqCost=earlyMC.p50.nw-lateMC.p50.nw;
   var lateCost=Math.abs(noCrashMC.p50.nw-lateMC.p50.nw),earlyCost=Math.abs(noCrashMC.p50.nw-earlyMC.p50.nw);
@@ -1580,9 +1584,9 @@ function renderStress(mc){
   $('stressSequence').innerHTML=
     '<div class="g3" style="margin-bottom:10px">'+
     '<div class="sb"><div class="l">No Crash</div><div class="v" style="color:var(--gn)">'+fmt(noCrashMC.p50.nw)+'</div><div class="s">Baseline</div></div>'+
-    '<div class="sb"><div class="l">Crash at Age '+(Math.min(p.age+5,p.ra-2))+'</div><div class="v" style="color:var(--or)">'+fmt(earlyMC.p50.nw)+'</div><div class="s">Early career</div></div>'+
-    '<div class="sb"><div class="l">Crash at Age '+(p.ra-2)+'</div><div class="v" style="color:var(--rd)">'+fmt(lateMC.p50.nw)+'</div><div class="s">Pre-retirement</div></div></div>'+
-    '<div class="alert '+(Math.abs(seqCost)>50000?'d':'w')+'"><strong>Timing cost: '+fmt(Math.abs(seqCost))+'</strong> — A -37% crash at age '+(p.ra-2)+' costs you '+fmt(Math.abs(noCrashMC.p50.nw-lateMC.p50.nw))+' compared to no crash. The same crash at age '+(Math.min(p.age+5,p.ra-2))+' costs '+(lateCost>=earlyCost?'only ':'')+fmt(earlyCost)+'.'+(lateCost>=earlyCost?' This is why the bucket strategy matters most in your final years.':(ST.bucket?' A late crash costs less here because crash protection has already moved part of your savings into bonds.':''))+(ST.bucket?' <strong style="color:var(--gn)">Bucket strategy is ON — protecting you.</strong>':'')+'</div>';
+    '<div class="sb"><div class="l">Crash at Age '+earlyAge+'</div><div class="v" style="color:var(--or)">'+fmt(earlyMC.p50.nw)+'</div><div class="s">Early career</div></div>'+
+    '<div class="sb"><div class="l">Crash at Age '+lateAge+'</div><div class="v" style="color:var(--rd)">'+fmt(lateMC.p50.nw)+'</div><div class="s">Pre-retirement</div></div></div>'+
+    '<div class="alert '+(Math.abs(seqCost)>50000?'d':'w')+'"><strong>Timing cost: '+fmt(Math.abs(seqCost))+'</strong> — A -37% crash at age '+lateAge+' costs you '+fmt(Math.abs(noCrashMC.p50.nw-lateMC.p50.nw))+' compared to no crash. The same crash at age '+earlyAge+' costs '+(lateCost>=earlyCost?'only ':'')+fmt(earlyCost)+'.'+(lateCost>=earlyCost?' This is why the bucket strategy matters most in your final years.':(ST.bucket?' A late crash costs less here because crash protection has already moved part of your savings into bonds.':''))+(ST.bucket?' <strong style="color:var(--gn)">Bucket strategy is ON — protecting you.</strong>':'')+'</div>';
 
   // 6. Monthly income shortfall
   // In today's dollars, to compare with the expenses you entered
@@ -1785,6 +1789,28 @@ function runSSSolve(){
     '<div class="alert w" style="margin-top:14px"><strong>Even with SS cuts, your other income sources cover your expenses.</strong> However, you\'d lose '+fmt(lostMonthly)+'/month in SS income. Building a buffer is still wise.</div>');
 }
 
+// What the crash you set does to this plan, on the same markets with and without it
+function renderCrash(p){
+  var ca=gv('ca'),cm=gv('cm');
+  $('simStamp').textContent='Updated '+new Date().toLocaleTimeString()+'. '+(ST.crash&&ca>=p.age?'Includes a '+cm+'% crash at age '+ca+'.':'No crash added.')+' Crash protection is '+(ST.bucket?'on.':'off.');
+  if(!ST.crash){$('crashNote').innerHTML='';return;}
+  if(ca<p.age){$('crashNote').innerHTML='<div class="alert w">You are already past age '+ca+', so this crash changes nothing. Set it to '+p.age+' or later and re-run.</div>';return;}
+  var on=withSeed(20263,function(){return runMC(p,500,{crash:true});}),off=withSeed(20263,function(){return runMC(p,500,{crash:false});});
+  if(!(off.p50.totalInv>0)){$('crashNote').innerHTML='<div class="alert i">Add a salary or an account balance on My Plan to see what a crash would do.</div>';return;}
+  $('crashNote').innerHTML='<div class="alert w"><strong>'+cm+'% crash at age '+ca+':</strong> '+
+    (ca>=Math.max(p.ra,p.age)?'it comes after you retire, so net worth at retirement stays the same.':'median net worth at retirement is '+fmt(on.p50.nw)+', instead of '+fmt(off.p50.nw)+' without it.')+
+    (p.moExp>0?' Your money runs out before 90 in '+Math.round(on.ruinProb*100)+'% of simulations, instead of '+Math.round(off.ruinProb*100)+'%.':'')+'</div>';
+}
+// Re-run buttons: show they are working, then bring the updated results into view
+function rerun(btn,target){
+  var label=btn.textContent;btn.textContent='RUNNING…';btn.disabled=true;
+  setTimeout(function(){
+    try{runAll();}finally{btn.textContent=label;btn.disabled=false;}
+    var card=$(target).closest('.card'),top=card.getBoundingClientRect().top+window.scrollY-110;
+    window.scrollTo({top:Math.max(0,top),behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+  },30);
+}
+
 // ===== MAIN =====
 function runAll(){
   var p=getP();
@@ -1793,6 +1819,7 @@ function runAll(){
   renderSS(p);
   renderLeave(p);
   renderSim(mc);
+  renderCrash(p);
   renderStress(mc);
 }
 
@@ -1957,13 +1984,13 @@ function runHouse(p,ps,nSim){
   var y1=Math.max(0,p.ra-p.age),y2=Math.max(0,ps.ra-ps.age),Y=Math.max(y1,y2),young=Math.min(p.age,ps.age);
   var T=Math.max(Y,90-young),len=101-young,mk=[];
   for(var s=0;s<nSim;s++)mk.push(marketPath(p,len));
-  var cA=gv('ca')||63; // a crash hits both in the same calendar year
+  var cA=gv('ca')||63,cM=(gv('cm')/100)||(-0.37); // a crash hits both in the same calendar year
   var A=runMC(Object.assign({},p,{moExp:0}),nSim,{mkts:mk,cAge:cA}).raw,B=runMC(ps,nSim,{mkts:mk,cAge:cA+ps.age-p.age}).raw;
   var pA=calcSS(p.uy+y1,p.sal,p.sg,p.inf,p.uy,p.age).pia*12,pB=calcSS(ps.uy+y2,ps.sal,ps.sg,ps.inf,ps.uy,ps.age).pia*12;
   function ssAt(t){var a=p.age+t>=67,b=ps.age+t>=67;return[a?(b?Math.max(pA,pB/2):pA):0,b?(a?Math.max(pB,pA/2):pB):0];}
   var mix=ST.bucket?p.rsh:1,sims=[],rates=[],ruin=0;
   for(var s=0;s<nSim;s++){
-    var m=mk[s],a=A[s],b=B[s],r=function(t){return mix*m.s[t]+(1-mix)*m.b[t]-p.fee;};
+    var m=mk[s],a=A[s],b=B[s],r=function(t){return mix*(ST.crash&&p.age+t===cA?cM:m.s[t])+(1-mix)*m.b[t]-p.fee;};
     var ga=1,gb=1;for(var t=y1;t<Y;t++)ga*=1+r(t);for(var t=y2;t<Y;t++)gb*=1+r(t);
     var preA=(a.bE+a.bT+a.b4)*ga,preB=(b.bE+b.bT+b.b4)*gb,tA=a.totalInv*ga,tB=b.totalInv*gb,bal=tA+tB,pre=preA+preB;
     var share=bal>0?pre/bal:0,fA=pre>0?preA/pre:0.5,out=false,ci=1,G=1,S=0,maxW=Infinity;
@@ -2181,7 +2208,7 @@ document.addEventListener('DOMContentLoaded',function(){
   });
 
   // Buttons
-  $('btnSim').addEventListener('click',function(){runAll();});
+  $('btnSim').addEventListener('click',function(){rerun(this,'mcFull');});
   $('btnCalc').addEventListener('click',function(){runAll();switchTab('dash');});
   $('btnBackPlan').addEventListener('click',function(){switchTab('plan');});
   $('btnPDF').addEventListener('click',function(){
@@ -2201,12 +2228,7 @@ document.addEventListener('DOMContentLoaded',function(){
   $('btnCatchup').addEventListener('click',function(){runCatchup();});
   $('btnLTC').addEventListener('click',function(){runLTC();});
   $('btnSolve').addEventListener('click',function(){runSSSolve();});
-  $('btnStress').addEventListener('click',function(){
-    runAll();switchTab('dash');
-    // Activate risk sub-tab
-    var riskBtn=document.querySelector('[data-sub="sub-risk"]');
-    if(riskBtn)riskBtn.click();
-  });
+  $('btnStress').addEventListener('click',function(){rerun(this,'stressCVaR');});
   $('s-filing').addEventListener('change',function(){});
 
   // Last updated stamp

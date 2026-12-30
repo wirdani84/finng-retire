@@ -77,9 +77,14 @@ font-size:13px;font-weight:600;font-family:var(--font);transition:color .15s,bac
 @media(max-width:600px){.sb .v{font-size:16px}}
 /* sliders */
 .sl{margin-bottom:17px}
-.sl-h{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:7px}
+.sl-h{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}
 .sl-l{font-size:13.5px;color:var(--t1)}
 .sl-v{font-size:13.5px;font-weight:600;color:var(--pk)}
+/* the value of each slider is a box you can type in */
+input[type=text].sl-v{flex:0 0 auto;width:132px;padding:6px 10px;font-size:13.5px;text-align:right;color:var(--pk);border-color:#6a5794;border-radius:8px;cursor:text}
+input[type=text].sl-v:hover{border-color:var(--cy)}
+input[type=text].sl-v.wide{width:186px}
+.sl-m{font-size:12.5px;color:var(--or);margin-top:9px}
 input[type=range]{width:100%;-webkit-appearance:none;appearance:none;height:4px;border-radius:2px;background:var(--bdr);outline:none;cursor:pointer}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:17px;height:17px;border-radius:50%;background:var(--pk);border:2px solid var(--bg);cursor:pointer}
 input[type=range]::-moz-range-thumb{width:17px;height:17px;border-radius:50%;background:var(--pk);border:2px solid var(--bg);cursor:pointer}
@@ -185,6 +190,7 @@ body{background:#fff;color:#000}
 table{color:#000}
 .ctbl td,.ctbl th{color:#000!important}
 }
+@media(max-width:600px){input[type=text].sl-v{font-size:16px;width:140px}input[type=text].sl-v.wide{width:206px}}
 @media(max-width:600px){#spouseResults,#lossTable,#acctFate{overflow-x:auto}}
 </style>
 </head>
@@ -635,7 +641,7 @@ var PRO_UNLOCKED=false;
 var PROPLUS_UNLOCKED=false;
 var FORMULA_YEAR='2027';
 // Change this line whenever you deploy an update.
-var LAST_UPDATED='December 29, 2026';
+var LAST_UPDATED='December 30, 2026';
 
 function checkProCode(code){
   var c=code.trim().toUpperCase();
@@ -1359,7 +1365,6 @@ function renderSS(p){
 
 function renderLeave(p){
   var la=gv('la'),col=gv('col'),fx=gv('fx')/100;
-  $('v-la').textContent='Age '+la;$('v-col').textContent='$'+col;$('v-fx').textContent=fx*100+'%';
   var ce=$('s-cty'),cv=ce.value,cn=ce.options[ce.selectedIndex].text;
   var yw=p.uy+(la-p.age),q=yw*4,elig=q>=40,hasTot=cv==='t';
   var ss=elig?calcSS(yw,p.sal,p.sg,p.inf,p.uy,p.age):null;
@@ -1801,6 +1806,73 @@ function renderCrash(p){
     (ca>=Math.max(p.ra,p.age)?'it comes after you retire, so net worth at retirement stays the same.':'median net worth at retirement is '+fmt(on.p50.nw)+', instead of '+fmt(off.p50.nw)+' without it.')+
     (p.moExp>0?' Your money runs out before 90 in '+Math.round(on.ruinProb*100)+'% of simulations, instead of '+Math.round(off.ruinProb*100)+'%.':'')+'</div>';
 }
+// ===== AMOUNT BOXES =====
+// Typed amounts can go past the end of these sliders. The others stop at their limit
+// (ages, rates, and the yearly IRA and HSA limits).
+var TYPE_MAX={'457':2125,ec:100,'sp-ec':100};
+['sal','moExp','bal401k','balRoth','balTrad','bal457b','balHSA','balTx','tx','pn','hv','mb','mp','esc','xm','col','sp-sal','sp-bal','sp-pn','rc-bal','rc-amt'].forEach(function(k){TYPE_MAX[k]=10000000;});
+function sliderInfo(s){
+  if(!s.dataset.max){s.dataset.max=s.max;s.dataset.step=s.step||'1';}
+  var id=s.id.replace('s-','');
+  return{min:Number(s.min),max:TYPE_MAX[id]||Number(s.dataset.max),step:Number(s.dataset.step),money:!!(TYPE_MAX[id]===10000000||/^(ri|ti|457|hsa|sp-ri)$/.test(id))};
+}
+// Set a slider to an exact amount: cents for money, 0.01 for rates, whole numbers for ages and years.
+// The slider stretches if the amount is past its end.
+function setSlider(s,v){
+  var f=sliderInfo(s),unit=f.money||f.step<1?0.01:1;
+  v=Math.min(f.max,Math.max(f.min,Math.round(v/unit)*unit));
+  s.max=Math.max(Number(s.dataset.max),Math.ceil(v));
+  s.step=unit;s.value=v.toFixed(unit<1?2:0);
+  return Number(s.value);
+}
+// Reads "$75,000", "75k", "3,5" (a decimal comma), "6%" or "45 yrs". Returns NaN if there is no number.
+function readAmount(txt){
+  var m=String(txt).replace(/\u2212/g,'-').match(/-?\s*\$?\s*(\d[\d.,\s]*|\.\d+)\s*([km](?![a-z]))?/i);
+  if(!m)return NaN;
+  var n=m[1].replace(/\s/g,'').replace(/[.,]$/,'');
+  if(/,\d{1,2}$/.test(n)&&n.lastIndexOf(',')>n.lastIndexOf('.'))n=n.replace(/[.,](?=.*,)/g,'').replace(',','.');
+  else n=n.replace(/,/g,'');
+  var v=Number(n)*(m[2]?(m[2].toLowerCase()==='k'?1000:1000000):1);
+  return /^-/.test(m[0])?-v:v;
+}
+// Turn the value next to a slider into a box you can type in. Slider and box stay in step.
+function addBox(s,f){
+  var id=s.id.replace('s-',''),old=$('v-'+id),box=document.createElement('input');
+  var label=old.parentNode.querySelector('.sl-l').textContent.trim(),info=sliderInfo(s),before=s.value;
+  box.type='text';box.id=old.id;box.className='sl-v'+(id==='rst'?' wide':'');box.autocomplete='off';
+  box.inputMode=info.max<0?'text':info.money||info.step<1?'decimal':'numeric';
+  box.setAttribute('aria-label',label+(id==='rst'?', percent in stocks':'')+', type a value');
+  s.setAttribute('aria-label',label);s.setAttribute('aria-valuetext',f(s.value));
+  box.value=f(s.value);old.parentNode.replaceChild(box,old);
+  function note(txt){
+    var n=s.parentNode.querySelector('.sl-m');
+    if(!txt){if(n)n.remove();return;}
+    if(!n){n=document.createElement('p');n.className='sl-m';n.setAttribute('role','alert');s.parentNode.appendChild(n);}
+    n.textContent=txt;
+  }
+  function read(){var v=readAmount(box.value);return info.max<0?-Math.abs(v):v;} // a crash is always a drop
+  function send(v){setSlider(s,v);s.dispatchEvent(new Event('input',{bubbles:true}));}
+  function finish(){
+    if(box.value.trim()===''){send(Number(before));return;}
+    var v=read();
+    if(isNaN(v)){send(Number(before));note('Type a number. This was left at '+f(s.value)+'.');return;}
+    send(v);
+    note(v<info.min||v>info.max?'This goes from '+f(info.min)+' to '+f(info.max)+', so it was set to '+f(s.value)+'.':'');
+  }
+  function plain(){box.value=String(Number(s.value));box.select();}
+  box.addEventListener('focus',function(){before=s.value;note('');plain();});
+  box.addEventListener('input',function(){var v=read();if(v>=info.min&&v<=info.max)send(v);}); // move the slider while typing
+  box.addEventListener('blur',function(){finish();box.value=f(s.value);});
+  box.addEventListener('keydown',function(ev){
+    if(ev.key==='Enter'){ev.preventDefault();finish();before=s.value;plain();}
+    else if(ev.key==='Escape'){send(Number(before));note('');plain();}
+  });
+  // Dragging or using the arrow keys goes back to the slider's normal steps
+  function normal(){if(s.step!==s.dataset.step){s.step=s.dataset.step;s.dispatchEvent(new Event('input',{bubbles:true}));}note('');}
+  s.addEventListener('pointerdown',normal);
+  s.addEventListener('keydown',function(ev){if(/^(Arrow|Page|Home|End)/.test(ev.key))normal();});
+  return box;
+}
 // Re-run buttons: show they are working, then bring the updated results into view
 function rerun(btn,target){
   var label=btn.textContent;btn.textContent='RUNNING…';btn.disabled=true;
@@ -1865,7 +1937,7 @@ function loadScenario(id){
         // match the option by value (state tax options are written like "3.05")
         for(var oi=0;oi<el.options.length;oi++){var ov=el.options[oi].value;if(ov===String(v)||(!isNaN(ov)&&Math.abs(Number(ov)-Number(v))<1e-9)){el.selectedIndex=oi;break;}}
         el.dispatchEvent(new Event('change'));
-      }else{el.value=v;}
+      }else{setSlider(el,v);}
       el.dispatchEvent(new Event('input'));
     }
   }
@@ -2178,13 +2250,18 @@ document.addEventListener('DOMContentLoaded',function(){
     'ss-cutage':function(v){return 'Age '+v}
   };
   document.querySelectorAll('input[type=range]').forEach(function(s){
+    var id=s.id.replace('s-',''),ve=addBox(s,fmts[id]);
     s.addEventListener('input',function(){
-      var id=s.id.replace('s-','');
-      var ve=$('v-'+id);
-      if(ve&&fmts[id])ve.textContent=fmts[id](s.value);
+      if(document.activeElement!==ve)ve.value=fmts[id](s.value);
+      s.setAttribute('aria-valuetext',fmts[id](s.value));
       if(id==='la'||id==='col'||id==='fx')renderLeave(getP());
     });
   });
+  // On phones, tapping a button can leave the box active, so finish the entry first
+  document.addEventListener('click',function(ev){
+    var a=document.activeElement;
+    if(a&&a!==ev.target&&a.classList.contains('sl-v'))a.blur();
+  },true);
 
   // Select
   $('s-cty').addEventListener('change',function(){renderLeave(getP());});
